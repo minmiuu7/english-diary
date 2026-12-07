@@ -873,6 +873,7 @@ document.getElementById('writeDate').value = todayStr;
 const audioCache = new Map();
 let currentAudio = null;
 let sharedAudio = null;
+let activeSpeakToken = 0;
 const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
 function unlockSafariAudio() {
@@ -928,6 +929,38 @@ function speakBrowser(text, rate = cfg.rate, onStart, onEnd) {
   window.speechSynthesis.speak(utt);
 }
 
+async function fetchGeminiTtsUrl(text, voiceName, apiKey) {
+  const cacheKey = `${voiceName}::${text}`;
+  const cached = audioCache.get(cacheKey);
+  if (cached) return cached;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: `Read naturally, warmly, and clearly in English: ${text}` }] }],
+      generationConfig: {
+        responseModalities: ['AUDIO'],
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+      }
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+  const b64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+  if (!b64) throw new Error('음성 데이터가 비어 있어요');
+  const audioUrl = URL.createObjectURL(pcmToWavBlob(b64, 24000));
+  audioCache.set(cacheKey, audioUrl);
+  return audioUrl;
+}
+
+function preloadDiaryAudio(text) {
+  const voiceName = cfg.voice || 'Aoede';
+  const activeKey = (cfg.apiKey || '').trim();
+  if (voiceName === 'browser' || !activeKey || !text) return;
+  fetchGeminiTtsUrl(text, voiceName, activeKey).catch(() => {});
+}
+
 async function speakText(text, rate = cfg.rate, onStart, onEnd, forceVoice, overrideKey) {
   const voiceName = forceVoice || cfg.voice || 'Aoede';
   const activeKey = (overrideKey || cfg.apiKey || '').trim();
@@ -940,48 +973,37 @@ async function speakText(text, rate = cfg.rate, onStart, onEnd, forceVoice, over
     speakBrowser(text, rate, onStart, onEnd);
     return;
   }
+  const myToken = ++activeSpeakToken;
   const audio = unlockSafariAudio();
-  stopSpeak(true);
-  const cacheKey = `${voiceName}::${text}`;
+  stopSpeak(true, true);
   const playBtn = document.getElementById('btnSpeakAll');
   const stopBtn = document.getElementById('btnSpeakStop');
   try {
-    let audioUrl = audioCache.get(cacheKey);
-    if (!audioUrl) {
-      if (playBtn && onStart) playBtn.textContent = '⏳ 음성 준비 중...';
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(activeKey)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: `Read naturally, warmly, and clearly in English: ${text}` }] }],
-          generationConfig: {
-            responseModalities: ['AUDIO'],
-            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
-          }
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-      const b64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-      if (!b64) throw new Error('음성 데이터가 비어 있어요');
-      audioUrl = URL.createObjectURL(pcmToWavBlob(b64, 24000));
-      audioCache.set(cacheKey, audioUrl);
+    if (!audioCache.has(`${voiceName}::${text}`) && playBtn && onStart) {
+      playBtn.textContent = '⏳ 음성 준비 중...';
+    }
+    const audioUrl = await fetchGeminiTtsUrl(text, voiceName, activeKey);
+    if (myToken !== activeSpeakToken) {
+      if (onEnd) onEnd();
+      return;
     }
     audio.src = audioUrl;
     audio.playbackRate = rate || 1.0;
     currentAudio = audio;
     if (onStart) onStart();
     audio.onended = () => {
+      if (myToken !== activeSpeakToken) return;
       if (currentAudio === audio) currentAudio = null;
       if (onEnd) onEnd();
     };
     audio.onerror = () => {
+      if (myToken !== activeSpeakToken) return;
       if (currentAudio === audio) currentAudio = null;
       if (onEnd) onEnd();
     };
     await audio.play();
   } catch (err) {
+    if (myToken !== activeSpeakToken) return;
     if (stopBtn) stopBtn.hidden = true;
     if (playBtn) playBtn.textContent = '▶ 전체 듣기';
     if (onEnd) onEnd();
@@ -1030,7 +1052,8 @@ function speakDiaryAll(d) {
   }
   next();
 }
-function stopSpeak(keepShared) {
+function stopSpeak(keepShared, keepToken) {
+  if (!keepToken) activeSpeakToken++;
   speakingQueueIdx = -1;
   if (currentAudio && !keepShared) {
     currentAudio.pause();
@@ -1223,6 +1246,7 @@ function openDetail(id) {
   const d = diaries.find(x => x.id === id);
   if (!d) return;
   currentDetailId = id;
+  preloadDiaryAudio(d.english_full);
   stopSpeak();
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'list'));
   document.getElementById('viewWrite').hidden = true;
