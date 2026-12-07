@@ -154,7 +154,7 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
 .brand-txt p{margin:2px 0 0;font-size:11px;color:var(--muted);letter-spacing:-.01em}
 .top-actions{display:flex;align-items:center;gap:6px}
 .icon-btn{
-  height:34px;padding:0 11px;border-radius:999px;
+  height:34px;padding:0 11px;border-radius:999px;white-space:nowrap;flex-shrink:0;
   background:var(--paper);border:1px solid var(--line);
   font-size:12px;font-weight:700;color:var(--ink-2);
   display:inline-flex;align-items:center;gap:5px;
@@ -1875,11 +1875,13 @@ async function syncRun(opts = {}) {
     syncCfg.lastSyncAt = Date.now();
     syncCfg.pauseUntil = 0;
     saveSyncCfg();
+    syncBusy = false;
     setSyncBadge('ok');
     renderSyncUI();
     return { ok: true };
   } catch (err) {
     if (err && err.rateLimited) { syncCfg.pauseUntil = Date.now() + 120000; saveSyncCfg(); }
+    syncBusy = false;
     setSyncBadge('err');
     renderSyncUI(err);
     throw err;
@@ -1913,7 +1915,7 @@ function maybeAutoPull(force) {
 }
 
 document.getElementById('syncBadge').addEventListener('click', () => {
-  syncRun().then(() => showToast('동기화를 마쳤어요.')).catch(e => showToast(e.message || '동기화 실패'));
+  syncRun().then(r => showToast(r && r.ok ? '동기화를 마쳤어요.' : '먼저 저장소와 GitHub 토큰을 넣어 주세요.')).catch(e => showToast(e.message || '동기화 실패'));
 });
 document.getElementById('btnSyncCheck').addEventListener('click', async () => {
   syncCfg.repo = (document.getElementById('cfgSyncRepo').value.trim() || 'minmiuu7/readin-journal');
@@ -1933,8 +1935,8 @@ document.getElementById('btnSyncNow').addEventListener('click', async () => {
   syncCfg.token = document.getElementById('cfgSyncToken').value.trim();
   saveSyncCfg();
   try {
-    await syncRun();
-    showToast('동기화가 완료됐어요!');
+    const r = await syncRun();
+    showToast(r && r.ok ? '동기화가 완료됐어요!' : '먼저 저장소와 GitHub 토큰을 넣어 주세요.');
   } catch (e) { showToast(e.message || '동기화 실패'); }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) maybeAutoPull(false); });
