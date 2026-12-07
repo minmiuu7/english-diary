@@ -619,7 +619,7 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
     <div class="list-toolbar">
       <div class="seg" id="vocaMode">
         <button type="button" data-mode="list" class="active">단어 목록</button>
-        <button type="button" data-mode="quiz">🎴 플래시카드 퀴즈</button>
+        <button type="button" data-mode="quiz">📇 플래시카드 퀴즈</button>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
         <div class="seg" id="vocaFilter">
@@ -1728,7 +1728,11 @@ function renderQuizCard() {
   });
   document.getElementById('qDone').addEventListener('click', () => {
     v.memorized = true;
+    v.updatedAt = Date.now();
+    const pd = diaries.find(d => (d.vocabulary || []).some(x => x.id === v.id));
+    if (pd) pd.updatedAt = Date.now();
     saveDiaries();
+    saveCustomVoca();
     quizFlipped = false;
     renderVocaTab();
     showToast('외움 처리했어요!');
@@ -1956,11 +1960,13 @@ function applyRemotePayload(rp) {
   }
   saveDiaries({ silent: true });
   saveCustomVoca({ silent: true });
-  if (activeTab === 'list') renderList();
-  else if (activeTab === 'voca') renderVocaTab();
-  else if (activeTab === 'detail' && currentDetailId) {
-    const d = diaries.find(x => x.id === currentDetailId);
-    if (d) openDetail(d.id);
+  if (changed) {
+    if (activeTab === 'list') renderList();
+    else if (activeTab === 'voca') renderVocaTab();
+    else if (activeTab === 'detail' && currentDetailId) {
+      const d = diaries.find(x => x.id === currentDetailId);
+      if (d) openDetail(d.id);
+    }
   }
   return changed;
 }
