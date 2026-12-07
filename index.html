@@ -2021,7 +2021,7 @@ function scheduleAutoSync() {
     syncTimer = setTimeout(() => scheduleAutoSync(), syncPauseLeft() + 500);
     return;
   }
-  const wait = Math.max(5000, 30000 - (Date.now() - syncLastAttemptAt));
+  const wait = 1500;
   syncTimer = setTimeout(() => {
     if (syncOn() && !syncBusy && !syncPaused()) syncRun({ quiet: true }).catch(() => {});
   }, wait);
@@ -2029,7 +2029,7 @@ function scheduleAutoSync() {
 
 function maybeAutoPull(force) {
   if (!syncOn() || syncBusy || syncPaused()) return;
-  if (!force && Date.now() - syncLastAttemptAt < 60000) return;
+  if (!force && Date.now() - syncLastAttemptAt < 4000) return;
   syncRun({ quiet: true }).catch(() => {});
 }
 
