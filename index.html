@@ -970,29 +970,45 @@ function speakBrowser(text, rate = cfg.rate, onStart, onEnd) {
   window.speechSynthesis.speak(utt);
 }
 
+const inflightTts = new Map();
+
 async function fetchGeminiTtsUrl(text, voiceName, apiKey) {
   const cacheKey = `${voiceName}::${text}`;
   const cached = audioCache.get(cacheKey);
   if (cached) return cached;
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: `Read naturally, warmly, and clearly in English: ${text}` }] }],
-      generationConfig: {
-        responseModalities: ['AUDIO'],
-        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
-      }
-    })
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-  const b64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-  if (!b64) throw new Error('음성 데이터가 비어 있어요');
-  const audioUrl = URL.createObjectURL(pcmToWavBlob(b64, 24000));
-  audioCache.set(cacheKey, audioUrl);
-  return audioUrl;
+  if (inflightTts.has(cacheKey)) return inflightTts.get(cacheKey);
+
+  const p = (async () => {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 18000);
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `Read aloud the following English text verbatim without adding any commentary:\n\n${text}` }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+          }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      const b64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+      if (!b64) throw new Error('음성 데이터가 비어 있어요');
+      const audioUrl = URL.createObjectURL(pcmToWavBlob(b64, 24000));
+      audioCache.set(cacheKey, audioUrl);
+      return audioUrl;
+    } finally {
+      clearTimeout(tid);
+      inflightTts.delete(cacheKey);
+    }
+  })();
+  inflightTts.set(cacheKey, p);
+  return p;
 }
 
 let preloadToken = 0;
@@ -1006,18 +1022,11 @@ function preloadDiaryAudio(text) {
 async function preloadDiaryBundle(d) {
   const voiceName = cfg.voice || 'Aoede';
   const activeKey = (cfg.apiKey || '').trim();
-  if (!d || voiceName === 'browser' || !activeKey) return;
+  if (!d || !d.english_full || voiceName === 'browser' || !activeKey) return;
   const myPreload = ++preloadToken;
-  const queue = [];
-  if (d.english_full) queue.push(d.english_full);
-  (d.pairs || []).forEach(p => { if (p && p.en) queue.push(p.en); });
-  (d.vocabulary || []).forEach(v => { if (v && v.word) queue.push(v.word); });
-  for (const txt of queue) {
-    if (myPreload !== preloadToken) return;
-    if (!audioCache.has(`${voiceName}::${txt}`)) {
-      try { await fetchGeminiTtsUrl(txt, voiceName, activeKey); } catch {}
-      await new Promise(r => setTimeout(r, 350));
-    }
+  if (myPreload !== preloadToken) return;
+  if (!audioCache.has(`${voiceName}::${d.english_full}`)) {
+    try { await fetchGeminiTtsUrl(d.english_full, voiceName, activeKey); } catch {}
   }
 }
 
@@ -1066,8 +1075,8 @@ async function speakText(text, rate = cfg.rate, onStart, onEnd, forceVoice, over
     if (myToken !== activeSpeakToken) return;
     if (stopBtn) stopBtn.hidden = true;
     if (playBtn) playBtn.textContent = '▶ 전체 듣기';
-    if (onEnd) onEnd();
-    showToast(`AI 음성 오류: ${err.message || '재생 실패'}`);
+    showToast('AI 음성 서버가 지연돼 기기 음성으로 읽어드릴게요');
+    speakBrowser(text, rate, onStart, onEnd);
   }
 }
 
