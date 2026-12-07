@@ -201,17 +201,21 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
 .btn-sm{height:30px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:700}
 .btn-full{width:100%}
 
-/* Meta Row (페이지로그 스타일 날짜+옵션 한 줄) */
+/* Date Row (compact, iOS Safari safe) */
 .meta-row{
-  display:grid;grid-template-columns:minmax(0,158px) minmax(0,1fr);gap:8px;
-  align-items:center;margin-bottom:11px;
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;
+  margin-bottom:10px;
 }
+.date-wrap{position:relative;display:inline-flex;align-items:center}
 .date-input{
-  width:100%;height:38px;border:1px solid var(--field-line);border-radius:10px;
-  background-color:var(--field-bg);padding:0 10px 0 32px;
-  font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.02em;
+  -webkit-appearance:none;appearance:none;
+  display:inline-flex;align-items:center;
+  width:142px;max-width:142px;min-width:0;height:34px;
+  border:1px solid var(--field-line);border-radius:9px;
+  background-color:var(--field-bg);padding:0 10px 0 30px;
+  font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:-.02em;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A29C8E' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.6' y='5' width='16.8' height='15.4' rx='2.6'/%3E%3Cpath d='M8 3.2v3.5M16 3.2v3.5M3.6 9.8h16.8'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;background-position:10px 50%;background-size:14px 14px;
+  background-repeat:no-repeat;background-position:9px 50%;background-size:13px 13px;
 }
 .date-input:focus{outline:none;border-color:var(--field-focus);box-shadow:0 0 0 3px var(--field-ring)}
 .date-input::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:0;width:100%;height:100%;cursor:pointer}
@@ -479,7 +483,6 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
       </div>
       <div class="meta-row">
         <div class="date-wrap"><input type="date" class="date-input" id="writeDate"></div>
-        <input type="text" class="mood-input" id="writeTitle" placeholder="제목 (비워두면 자동)">
       </div>
       <textarea class="diary-textarea" id="writeRaw" placeholder="오늘 있었던 일이나 생각을 편하게 막 적어보세요. 어색하거나 구어체여도 다듬어서 예쁜 영어 일기로 바꿔 드려요."></textarea>
       <p class="write-hint">💡 변환 버튼을 누르면 한국어 다듬기 · 영어 필사 본문 · 한영 대조 · 싸다보카식 단어장이 한 번에 만들어져요.</p>
@@ -911,11 +914,10 @@ document.getElementById('btnConvert').addEventListener('click', async () => {
     const out = await convertWithGemini(raw);
     if (!out) return;
     const date = document.getElementById('writeDate').value || todayStr;
-    const customTitle = document.getElementById('writeTitle').value.trim();
     previewDraft = {
       id: 'd-' + Date.now(),
       date,
-      title: customTitle || out.title || `${date} 영어 필사 일기`,
+      title: out.title || `${date} 영어 필사 일기`,
       raw_ko: raw,
       polished_ko: out.polished_ko || raw,
       english_full: out.english_full || '',
@@ -975,7 +977,6 @@ document.getElementById('btnSaveDiary').addEventListener('click', () => {
   const savedId = previewDraft.id;
   previewDraft = null;
   document.getElementById('writeRaw').value = '';
-  document.getElementById('writeTitle').value = '';
   document.getElementById('previewArea').hidden = true;
   showToast('일기장에 저장했어요!');
   openDetail(savedId);
