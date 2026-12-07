@@ -36,9 +36,12 @@
   --review-bg:#EEF3DF;
   --review-edge:#D5E1BF;
   --review-ink:#46561F;
-  --date-bg:#E1EDF9;
-  --date-line:#B7D2EE;
-  --date-ink:#23517A;
+  --date-bg:#4F6228;
+  --date-line:#4F6228;
+  --date-ink:#FFFFFF;
+  --done-bg:#D96B27;
+  --done-edge:#D96B27;
+  --done-ink:#FFFFFF;
   --gray-card:#F1F0EA;
   --topbar-bg:rgba(250,248,243,.88);
   --topbar-line:rgba(232,227,215,.65);
@@ -68,7 +71,8 @@
   --line:#E7DABE; --line-soft:#F1E6CE;
   --olive:#649B92; --olive-soft:#AFD0CA; --olive-wash:#E5F1EF;
   --olive-deep:#548A82; --btn-olive-ink:#1F4A45; --accent-text:#3B6B64; --on-accent:#0E2A26;
-  --date-bg:#FBEBE0; --date-line:#EFCDBA; --date-ink:#8A4A2C;
+  --date-bg:#649B92; --date-line:#548A82; --date-ink:#FFFFFF;
+  --done-bg:#C4754B; --done-edge:#B0633A; --done-ink:#FFFFFF;
   --peach:#FFEFCA; --peach-edge:#E6D9BE; --peach-ink:#5A4C33;
   --review-bg:#E5F1EF; --review-edge:#C6DEDA; --review-ink:#2F5A54;
   --gray-card:#F3ECDD;
@@ -84,7 +88,8 @@
   --line:#DDEBDC; --line-soft:#EAF3E9;
   --olive:#90B787; --olive-soft:#C3DBBC; --olive-wash:#EDF6EA;
   --olive-deep:#7DA773; --btn-olive-ink:#2B4A22; --accent-text:#46763A; --on-accent:#1E3517;
-  --date-bg:#E4F0FC; --date-line:#B1D4F2; --date-ink:#25608F;
+  --date-bg:#90B787; --date-line:#7DA773; --date-ink:#FFFFFF;
+  --done-bg:#5B9BD5; --done-edge:#4888C2; --done-ink:#FFFFFF;
   --peach:#FDEBE7; --peach-edge:#F8CBC1; --peach-ink:#7C3A2E;
   --review-bg:#E9F3FC; --review-edge:#C3DCF3; --review-ink:#2F6390;
   --gray-card:#EFF4ED;
@@ -100,7 +105,8 @@
   --line:#EADDAD; --line-soft:#F2E7C6;
   --olive:#D1BF4E; --olive-soft:#E3D794; --olive-wash:#FBF4D6;
   --olive-deep:#C0AE3E; --btn-olive-ink:#3A3308; --accent-text:#6E6412; --on-accent:#2C2814;
-  --date-bg:#EAEAF6; --date-line:#C1C1E2; --date-ink:#3B3B6D;
+  --date-bg:#D1BF4E; --date-line:#C0AE3E; --date-ink:#2C2814;
+  --done-bg:#7C7CBE; --done-edge:#6767AA; --done-ink:#FFFFFF;
   --peach:#EFEFF8; --peach-edge:#D2D2E8; --peach-ink:#3E3E6B;
   --review-bg:#FBF4D6; --review-edge:#E3D794; --review-ink:#6E6412;
   --gray-card:#F4EDD5;
@@ -116,7 +122,8 @@
   --line:#111111; --line-soft:#DDDDD7;
   --olive:#DAF22C; --olive-soft:#111111; --olive-wash:#F3F4EE;
   --olive-deep:#C9E01E; --btn-olive-ink:#111111; --accent-text:#111111; --on-accent:#111111;
-  --date-bg:#FFFFFF; --date-line:#111111; --date-ink:#111111;
+  --date-bg:#DAF22C; --date-line:#111111; --date-ink:#111111;
+  --done-bg:#F75D17; --done-edge:#111111; --done-ink:#FFFFFF;
   --peach:#FFF0E8; --peach-edge:#111111; --peach-ink:#111111;
   --review-bg:#F4FBC4; --review-edge:#111111; --review-ink:#111111;
   --gray-card:#F3F4EE;
@@ -280,8 +287,9 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
 .status-pill{
   font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;
 }
-.status-pill.done{background:var(--olive-wash);border:1px solid var(--olive-soft);color:var(--accent-text)}
+.status-pill.done{background:var(--done-bg);border:1px solid var(--done-edge);color:var(--done-ink)}
 .status-pill.todo{background:var(--gray-card);border:1px solid var(--line);color:var(--muted)}
+.btn-done-active{background:var(--done-bg);border:1px solid var(--done-edge);color:var(--done-ink)}
 .voca-count-pill{font-size:10.5px;font-weight:700;color:var(--muted)}
 .diary-item-en{
   margin:0;font-family:var(--font-copy);font-size:14.5px;line-height:1.55;
@@ -1314,7 +1322,7 @@ function openDetail(id) {
   st.textContent = d.transcribed ? '✍️ 필사 완료' : '필사 전';
 
   const tBtn = document.getElementById('btnToggleTranscribed');
-  tBtn.className = 'btn btn-sm ' + (d.transcribed ? 'btn-soft' : 'btn-primary');
+  tBtn.className = 'btn btn-sm ' + (d.transcribed ? 'btn-done-active' : 'btn-primary');
   tBtn.textContent = d.transcribed ? '✓ 필사 완료됨' : '✍️ 필사 완료 체크';
 
   // Copy Paper (sentence spans for live highlighting during speech)
