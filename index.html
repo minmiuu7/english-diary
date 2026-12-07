@@ -872,6 +872,18 @@ document.getElementById('writeDate').value = todayStr;
 // Speech Synthesis (Gemini AI TTS + browser fallback)
 const audioCache = new Map();
 let currentAudio = null;
+let sharedAudio = null;
+const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+function unlockSafariAudio() {
+  if (!sharedAudio) sharedAudio = new Audio();
+  try {
+    sharedAudio.pause();
+    sharedAudio.src = SILENT_WAV;
+    sharedAudio.play().catch(() => {});
+  } catch {}
+  return sharedAudio;
+}
 
 function pcmToWavBlob(base64Pcm, sampleRate = 24000) {
   const bin = atob(base64Pcm);
@@ -916,13 +928,20 @@ function speakBrowser(text, rate = cfg.rate, onStart, onEnd) {
   window.speechSynthesis.speak(utt);
 }
 
-async function speakText(text, rate = cfg.rate, onStart, onEnd, forceVoice) {
+async function speakText(text, rate = cfg.rate, onStart, onEnd, forceVoice, overrideKey) {
   const voiceName = forceVoice || cfg.voice || 'Aoede';
-  if (voiceName === 'browser' || !cfg.apiKey) {
+  const activeKey = (overrideKey || cfg.apiKey || '').trim();
+  if (voiceName === 'browser') {
     speakBrowser(text, rate, onStart, onEnd);
     return;
   }
-  stopSpeak();
+  if (!activeKey) {
+    showToast('설정에서 Gemini API 키를 먼저 입력해 주세요.');
+    speakBrowser(text, rate, onStart, onEnd);
+    return;
+  }
+  const audio = unlockSafariAudio();
+  stopSpeak(true);
   const cacheKey = `${voiceName}::${text}`;
   const playBtn = document.getElementById('btnSpeakAll');
   const stopBtn = document.getElementById('btnSpeakStop');
@@ -930,7 +949,7 @@ async function speakText(text, rate = cfg.rate, onStart, onEnd, forceVoice) {
     let audioUrl = audioCache.get(cacheKey);
     if (!audioUrl) {
       if (playBtn && onStart) playBtn.textContent = '⏳ 음성 준비 중...';
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(cfg.apiKey.trim())}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(activeKey)}`;
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -942,14 +961,14 @@ async function speakText(text, rate = cfg.rate, onStart, onEnd, forceVoice) {
           }
         })
       });
-      if (!res.ok) throw new Error('TTS API error');
       const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
       const b64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-      if (!b64) throw new Error('No audio');
+      if (!b64) throw new Error('음성 데이터가 비어 있어요');
       audioUrl = URL.createObjectURL(pcmToWavBlob(b64, 24000));
       audioCache.set(cacheKey, audioUrl);
     }
-    const audio = new Audio(audioUrl);
+    audio.src = audioUrl;
     audio.playbackRate = rate || 1.0;
     currentAudio = audio;
     if (onStart) onStart();
@@ -962,10 +981,11 @@ async function speakText(text, rate = cfg.rate, onStart, onEnd, forceVoice) {
       if (onEnd) onEnd();
     };
     await audio.play();
-  } catch {
+  } catch (err) {
     if (stopBtn) stopBtn.hidden = true;
     if (playBtn) playBtn.textContent = '▶ 전체 듣기';
-    speakBrowser(text, rate, onStart, onEnd);
+    if (onEnd) onEnd();
+    showToast(`AI 음성 오류: ${err.message || '재생 실패'}`);
   }
 }
 
@@ -1010,9 +1030,9 @@ function speakDiaryAll(d) {
   }
   next();
 }
-function stopSpeak() {
+function stopSpeak(keepShared) {
   speakingQueueIdx = -1;
-  if (currentAudio) {
+  if (currentAudio && !keepShared) {
     currentAudio.pause();
     currentAudio = null;
   }
@@ -1578,8 +1598,19 @@ document.getElementById('btnTestKey').addEventListener('click', async () => {
   }
 });
 document.getElementById('btnTestVoice').addEventListener('click', () => {
+  const btn = document.getElementById('btnTestVoice');
   const v = document.getElementById('cfgVoice').value;
-  speakText('Today was a good day, and I am proud of myself.', 1.0, null, null, v);
+  const k = document.getElementById('cfgApiKey').value.trim();
+  btn.textContent = '⏳ 준비 중...';
+  btn.disabled = true;
+  speakText(
+    'Today was a good day, and I am proud of myself.',
+    1.0,
+    () => { btn.textContent = '🔊 재생 중'; },
+    () => { btn.textContent = '🔊 들어보기'; btn.disabled = false; },
+    v,
+    k
+  );
 });
 document.getElementById('btnSaveSettings').addEventListener('click', () => {
   cfg.apiKey = document.getElementById('cfgApiKey').value.trim();
