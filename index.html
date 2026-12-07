@@ -987,11 +987,30 @@ async function fetchGeminiTtsUrl(text, voiceName, apiKey) {
   return audioUrl;
 }
 
+let preloadToken = 0;
 function preloadDiaryAudio(text) {
   const voiceName = cfg.voice || 'Aoede';
   const activeKey = (cfg.apiKey || '').trim();
   if (voiceName === 'browser' || !activeKey || !text) return;
   fetchGeminiTtsUrl(text, voiceName, activeKey).catch(() => {});
+}
+
+async function preloadDiaryBundle(d) {
+  const voiceName = cfg.voice || 'Aoede';
+  const activeKey = (cfg.apiKey || '').trim();
+  if (!d || voiceName === 'browser' || !activeKey) return;
+  const myPreload = ++preloadToken;
+  const queue = [];
+  if (d.english_full) queue.push(d.english_full);
+  (d.pairs || []).forEach(p => { if (p && p.en) queue.push(p.en); });
+  (d.vocabulary || []).forEach(v => { if (v && v.word) queue.push(v.word); });
+  for (const txt of queue) {
+    if (myPreload !== preloadToken) return;
+    if (!audioCache.has(`${voiceName}::${txt}`)) {
+      try { await fetchGeminiTtsUrl(txt, voiceName, activeKey); } catch {}
+      await new Promise(r => setTimeout(r, 350));
+    }
+  }
 }
 
 async function speakText(text, rate = cfg.rate, onStart, onEnd, forceVoice, overrideKey) {
@@ -1178,6 +1197,7 @@ document.getElementById('btnConvert').addEventListener('click', async () => {
       createdAt: Date.now()
     };
     renderPreview(previewDraft);
+    preloadDiaryBundle(previewDraft);
   } catch (e) {
     showToast('변환 실패: ' + e.message);
   } finally {
@@ -1279,7 +1299,7 @@ function openDetail(id) {
   const d = diaries.find(x => x.id === id);
   if (!d) return;
   currentDetailId = id;
-  preloadDiaryAudio(d.english_full);
+  preloadDiaryBundle(d);
   stopSpeak();
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'list'));
   document.getElementById('viewWrite').hidden = true;
