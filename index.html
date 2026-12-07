@@ -1264,6 +1264,7 @@ document.getElementById('btnDiscardPreview').addEventListener('click', () => {
 document.getElementById('btnSaveDiary').addEventListener('click', () => {
   if (!previewDraft) return;
   previewDraft.english_full = document.getElementById('prevEn').value.trim();
+  previewDraft.updatedAt = Date.now();
   diaries.unshift(previewDraft);
   saveDiaries();
   const savedId = previewDraft.id;
@@ -1455,6 +1456,11 @@ function createVocaCard(v, diaryId) {
   el.querySelector('[data-act="speak"]').addEventListener('click', () => speakText(v.word));
   el.querySelector('[data-act="mem"]').addEventListener('click', () => {
     v.memorized = !v.memorized;
+    v.updatedAt = Date.now();
+    if (diaryId) {
+      const pd = diaries.find(x => x.id === diaryId);
+      if (pd) pd.updatedAt = Date.now();
+    }
     saveDiaries();
     saveCustomVoca();
     if (diaryId && activeTab !== 'voca') {
@@ -1470,6 +1476,7 @@ function createVocaCard(v, diaryId) {
       const d = diaries.find(x => x.id === diaryId);
       if (d) {
         d.vocabulary = (d.vocabulary || []).filter(x => x.id !== v.id);
+        d.updatedAt = Date.now();
         saveDiaries();
         renderDetailVoca(d);
       }
@@ -1505,6 +1512,7 @@ document.getElementById('btnToggleTranscribed').addEventListener('click', () => 
   const d = diaries.find(x => x.id === currentDetailId);
   if (!d) return;
   d.transcribed = !d.transcribed;
+  d.updatedAt = Date.now();
   saveDiaries();
   openDetail(d.id);
   showToast(d.transcribed ? '필사 완료로 기록했어요! ✍️' : '필사 전으로 바꿨어요.');
@@ -1640,13 +1648,15 @@ document.getElementById('btnSaveVoca').addEventListener('click', () => {
     nuance: document.getElementById('addNuanceInput').value.trim(),
     synonyms: [],
     example: document.getElementById('addExInput').value.trim(),
-    memorized: false
+    memorized: false,
+    updatedAt: Date.now()
   };
   if (vocaTargetDiaryId) {
     const d = diaries.find(x => x.id === vocaTargetDiaryId);
     if (d) {
       d.vocabulary = d.vocabulary || [];
       d.vocabulary.unshift(newItem);
+      d.updatedAt = Date.now();
       saveDiaries();
       renderDetailVoca(d);
     }
@@ -1902,9 +1912,15 @@ function mergeArrayById(localArr, remoteArr, delMap) {
     if (!item || !item.id || delMap[item.id]) return;
     const prev = map.get(item.id);
     if (!prev) { map.set(item.id, item); return; }
-    const prevT = prev.updatedAt || 0;
-    const curT = item.updatedAt || 0;
-    map.set(item.id, curT >= prevT ? item : prev);
+    const prevT = prev.updatedAt || prev.createdAt || 0;
+    const curT = item.updatedAt || item.createdAt || 0;
+    if (curT === prevT) {
+      const prevScore = (prev.transcribed ? 1000 : 0) + ((prev.vocabulary && prev.vocabulary.length) || 0);
+      const curScore = (item.transcribed ? 1000 : 0) + ((item.vocabulary && item.vocabulary.length) || 0);
+      map.set(item.id, curScore > prevScore ? item : prev);
+    } else {
+      map.set(item.id, curT > prevT ? item : prev);
+    }
   });
   return Array.from(map.values()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 }
