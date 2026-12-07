@@ -1978,17 +1978,25 @@ async function syncRun(opts = {}) {
     const remote = await ghReadSyncFile(repo);
     const rp = remote.payload;
     applyRemotePayload(rp);
+    const normPrefs = p => p ? { theme: p.theme, font: p.font, rate: p.rate, voice: p.voice, prefsUpdatedAt: p.prefsUpdatedAt || 0 } : null;
     const nextPayload = buildSyncPayload();
-    const remoteStr = rp ? JSON.stringify({ diaries: rp.diaries, customVoca: rp.customVoca, deletedDiaries: rp.deletedDiaries, deletedVoca: rp.deletedVoca, prefs: rp.prefs }) : '';
-    const localStr = JSON.stringify({ diaries: nextPayload.diaries, customVoca: nextPayload.customVoca, deletedDiaries: nextPayload.deletedDiaries, deletedVoca: nextPayload.deletedVoca, prefs: nextPayload.prefs });
+    const remoteStr = rp ? JSON.stringify({ diaries: rp.diaries, customVoca: rp.customVoca, deletedDiaries: rp.deletedDiaries, deletedVoca: rp.deletedVoca, prefs: normPrefs(rp.prefs) }) : '';
+    const localStr = JSON.stringify({ diaries: nextPayload.diaries, customVoca: nextPayload.customVoca, deletedDiaries: nextPayload.deletedDiaries, deletedVoca: nextPayload.deletedVoca, prefs: normPrefs(nextPayload.prefs) });
     if (!remote.sha || remoteStr !== localStr) {
-      try {
-        await ghWriteSyncFile(repo, nextPayload, remote.sha);
-      } catch (e) {
-        if (e.status !== 409) throw e;
-        const again = await ghReadSyncFile(repo);
-        applyRemotePayload(again.payload);
-        await ghWriteSyncFile(repo, buildSyncPayload(), again.sha);
+      let curSha = remote.sha;
+      let curPayload = nextPayload;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          await ghWriteSyncFile(repo, curPayload, curSha);
+          break;
+        } catch (e) {
+          if (e.status !== 409 || attempt === 2) throw e;
+          await new Promise(r => setTimeout(r, 250 + Math.floor(Math.random() * 350)));
+          const again = await ghReadSyncFile(repo);
+          applyRemotePayload(again.payload);
+          curSha = again.sha;
+          curPayload = buildSyncPayload();
+        }
       }
     }
     syncCfg.lastSyncAt = Date.now();
