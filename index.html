@@ -465,7 +465,11 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
         <p id="topSub">오늘의 기록을 영어로 남기는 노트</p>
       </div>
     </div>
-    <div class="top-actions">
+    <div class="top-actions" style="display:flex;align-items:center;gap:6px;">
+      <button class="icon-btn" id="syncBadge" type="button" hidden title="누르면 지금 동기화">
+        <span class="sync-dot" id="syncBadgeDot"></span>
+        <span id="syncBadgeLabel">동기화됨</span>
+      </button>
       <button class="icon-btn" id="btnSettings" type="button">
         <span class="sync-dot" id="keyDot"></span>
         <span>⚙️ 설정</span>
@@ -695,6 +699,17 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
         <button type="button" class="btn btn-soft btn-sm" id="btnTestVoice" style="height:38px;border-radius:10px;padding:0 12px;flex:0 0 auto;">🔊 들어보기</button>
       </div>
     </div>
+    <div class="field-grp" style="padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg);">
+      <label style="margin-bottom:6px;">🔄 기기간 동기화 (GitHub 비공개 저장소)</label>
+      <p style="margin:0 0 8px;font-size:11.5px;color:var(--muted);line-height:1.45;">페이지로그와 같은 비공개 저장소(<code>data/english-diary.json</code>)에 따로 안전하게 저장돼요.</p>
+      <input type="text" class="field-input" id="cfgSyncRepo" placeholder="minmiuu7/readin-journal" style="margin-bottom:6px;">
+      <input type="password" class="field-input" id="cfgSyncToken" placeholder="GitHub 토큰 (ghp_...)" style="margin-bottom:8px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+        <button type="button" class="btn btn-soft btn-sm" id="btnSyncCheck">연결 확인</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnSyncNow">지금 동기화</button>
+      </div>
+      <p id="syncState" style="margin:0;font-size:11.5px;color:var(--muted);line-height:1.45;"></p>
+    </div>
     <div class="field-grp">
       <label>컬러 테마 (페이지로그 동일)</label>
       <div class="theme-grid" id="themeGrid">
@@ -722,7 +737,11 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
 <script>
 const LS_DIARIES = 'eng_diary_entries_v1';
 const LS_CUSTOM_VOCA = 'eng_diary_custom_voca_v1';
+const LS_DEL_DIARIES = 'eng_diary_del_v1';
+const LS_DEL_VOCA = 'eng_diary_vdel_v1';
 const LS_CFG = 'eng_diary_cfg_v1';
+const LS_SYNC = 'eng_diary_sync_v1';
+const SYNC_PATH = 'data/english-diary.json';
 
 const DEFAULT_CFG = {
   apiKey: '',
@@ -795,10 +814,11 @@ function loadCfg() {
     return Object.assign({}, DEFAULT_CFG, JSON.parse(localStorage.getItem(LS_CFG) || '{}'));
   } catch { return { ...DEFAULT_CFG }; }
 }
-function saveCfg() {
+function saveCfg(opts) {
   localStorage.setItem(LS_CFG, JSON.stringify(cfg));
   applyThemeAndFont();
   updateKeyIndicator();
+  if (!opts || !opts.silent) scheduleAutoSync();
 }
 function loadDiaries() {
   try {
@@ -808,8 +828,9 @@ function loadDiaries() {
     return Array.isArray(arr) ? arr : [SAMPLE_DIARY];
   } catch { return [SAMPLE_DIARY]; }
 }
-function saveDiaries() {
+function saveDiaries(opts) {
   localStorage.setItem(LS_DIARIES, JSON.stringify(diaries));
+  if (!opts || !opts.silent) scheduleAutoSync();
 }
 function loadCustomVoca() {
   try {
@@ -817,8 +838,19 @@ function loadCustomVoca() {
     return Array.isArray(arr) ? arr : [];
   } catch { return []; }
 }
-function saveCustomVoca() {
+function saveCustomVoca(opts) {
   localStorage.setItem(LS_CUSTOM_VOCA, JSON.stringify(customVoca));
+  if (!opts || !opts.silent) scheduleAutoSync();
+}
+function loadDelMap(key) {
+  try { const o = JSON.parse(localStorage.getItem(key) || '{}'); return (o && typeof o === 'object') ? o : {}; }
+  catch { return {}; }
+}
+let deletedDiaries = loadDelMap(LS_DEL_DIARIES);
+let deletedVoca = loadDelMap(LS_DEL_VOCA);
+function saveDelMaps() {
+  localStorage.setItem(LS_DEL_DIARIES, JSON.stringify(deletedDiaries));
+  localStorage.setItem(LS_DEL_VOCA, JSON.stringify(deletedVoca));
 }
 
 function applyThemeAndFont() {
@@ -1360,7 +1392,12 @@ function createVocaCard(v, diaryId) {
       let removed = false;
       const before = customVoca.length;
       customVoca = customVoca.filter(x => x.id !== v.id);
-      if (customVoca.length !== before) { saveCustomVoca(); removed = true; }
+      if (customVoca.length !== before) {
+        deletedVoca[v.id] = Date.now();
+        saveDelMaps();
+        saveCustomVoca();
+        removed = true;
+      }
       if (!removed) {
         diaries.forEach(d => {
           if (d.vocabulary) d.vocabulary = d.vocabulary.filter(x => x.id !== v.id);
@@ -1390,6 +1427,8 @@ document.getElementById('btnToggleTranscribed').addEventListener('click', () => 
 document.getElementById('btnDeleteDiary').addEventListener('click', () => {
   if (!currentDetailId) return;
   if (!confirm('이 일기를 삭제할까요?')) return;
+  deletedDiaries[currentDetailId] = Date.now();
+  saveDelMaps();
   diaries = diaries.filter(x => x.id !== currentDetailId);
   saveDiaries();
   switchTab('list');
@@ -1590,7 +1629,10 @@ function renderQuizCard() {
 function openSettings() {
   document.getElementById('cfgApiKey').value = cfg.apiKey || '';
   document.getElementById('cfgVoice').value = cfg.voice || 'Aoede';
+  document.getElementById('cfgSyncRepo').value = syncCfg.repo || 'minmiuu7/readin-journal';
+  document.getElementById('cfgSyncToken').value = syncCfg.token || '';
   document.getElementById('cfgKeyMsg').textContent = '';
+  renderSyncUI();
   document.querySelectorAll('#themeGrid .theme-opt').forEach(b => b.classList.toggle('active', b.dataset.theme === cfg.theme));
   document.getElementById('settingsModal').hidden = false;
 }
@@ -1639,9 +1681,14 @@ document.getElementById('btnTestVoice').addEventListener('click', () => {
 document.getElementById('btnSaveSettings').addEventListener('click', () => {
   cfg.apiKey = document.getElementById('cfgApiKey').value.trim();
   cfg.voice = document.getElementById('cfgVoice').value;
+  syncCfg.repo = (document.getElementById('cfgSyncRepo').value.trim() || 'minmiuu7/readin-journal');
+  syncCfg.token = document.getElementById('cfgSyncToken').value.trim();
+  saveSyncCfg();
   saveCfg();
+  renderSyncUI();
   document.getElementById('settingsModal').hidden = true;
   showToast('설정을 저장했어요.');
+  if (syncOn()) maybeAutoPull(true);
 });
 document.getElementById('btnExport').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(diaries, null, 2)], { type: 'application/json' });
@@ -1665,6 +1712,234 @@ document.getElementById('importFile').addEventListener('change', async (e) => {
     }
   } catch { showToast('올바른 JSON 파일이 아니에요.'); }
 });
+
+// GitHub Private Repo Sync (same repo as PageLog, stored separately at data/english-diary.json)
+let syncCfg = (() => {
+  try {
+    return Object.assign({ repo: 'minmiuu7/readin-journal', token: '', lastSyncAt: 0, pauseUntil: 0 }, JSON.parse(localStorage.getItem(LS_SYNC) || '{}'));
+  } catch { return { repo: 'minmiuu7/readin-journal', token: '', lastSyncAt: 0, pauseUntil: 0 }; }
+})();
+function saveSyncCfg() { localStorage.setItem(LS_SYNC, JSON.stringify(syncCfg)); }
+function syncOn() { return !!(syncCfg.repo && syncCfg.token); }
+function syncPaused() { return syncCfg.pauseUntil && Date.now() < syncCfg.pauseUntil; }
+function syncPauseLeft() { return Math.max(0, (syncCfg.pauseUntil || 0) - Date.now()); }
+let syncBusy = false, syncQueued = false, syncTimer = null, syncLastAttemptAt = 0, syncStatus = 'ok';
+
+function setSyncBadge(st) {
+  syncStatus = st || 'ok';
+  const el = document.getElementById('syncBadge');
+  const dot = document.getElementById('syncBadgeDot');
+  const lab = document.getElementById('syncBadgeLabel');
+  if (!el) return;
+  el.hidden = !syncOn();
+  if (dot) dot.className = 'sync-dot ' + (syncStatus === 'err' ? '' : 'ok');
+  if (lab) lab.textContent = syncStatus === 'busy' ? '동기화 중…' : (syncStatus === 'err' ? '동기화 오류' : '동기화됨');
+}
+function renderSyncUI(err) {
+  setSyncBadge(syncStatus);
+  const st = document.getElementById('syncState');
+  if (!st) return;
+  if (err) { st.style.color = '#b91c1c'; st.textContent = '오류 · ' + (err.message || '연결 실패'); return; }
+  st.style.color = 'var(--muted)';
+  if (!syncOn()) st.textContent = '저장소와 GitHub 토큰을 넣고 연결 확인을 눌러 주세요.';
+  else if (syncBusy) st.textContent = '동기화 중…';
+  else if (syncPaused()) st.textContent = '속도 제한으로 잠시 자동 동기화를 쉬고 있어요. 지금 동기화를 눌러 시도할 수 있어요.';
+  else if (syncCfg.lastSyncAt) {
+    const t = new Date(syncCfg.lastSyncAt);
+    st.style.color = 'var(--accent)';
+    st.textContent = `연결됨 · 마지막 동기화 ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`;
+  } else st.textContent = '연결됨 · 지금 동기화를 눌러 첫 동기화를 해 보세요.';
+}
+function b64EncodeUtf8(str) { return btoa(unescape(encodeURIComponent(str))); }
+function b64DecodeUtf8(b64) { return decodeURIComponent(escape(atob(b64.replace(/\n/g, '')))); }
+
+async function ghReq(url, opts = {}) {
+  const res = await fetch(url, {
+    ...opts,
+    headers: {
+      'Accept': 'application/vnd.github+json',
+      'Authorization': `Bearer ${syncCfg.token}`,
+      ...(opts.headers || {})
+    }
+  });
+  if (res.status === 403 || res.status === 429) {
+    const err = new Error('GitHub 속도 제한 (2분 후 재시도)');
+    err.rateLimited = true;
+    throw err;
+  }
+  return res;
+}
+
+async function ghReadSyncFile(repo) {
+  const r = await ghReq(`https://api.github.com/repos/${repo}/contents/${SYNC_PATH}`);
+  if (r.status === 404) return { sha: null, payload: null };
+  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.message || `HTTP ${r.status}`); }
+  const data = await r.json();
+  const payload = JSON.parse(b64DecodeUtf8(data.content || ''));
+  return { sha: data.sha, payload };
+}
+
+async function ghWriteSyncFile(repo, payload, sha) {
+  const body = {
+    message: 'Sync english-diary data',
+    content: b64EncodeUtf8(JSON.stringify(payload, null, 2))
+  };
+  if (sha) body.sha = sha;
+  const r = await ghReq(`https://api.github.com/repos/${repo}/contents/${SYNC_PATH}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (r.status === 409) { const e = new Error('Conflict'); e.status = 409; throw e; }
+  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.message || `HTTP ${r.status}`); }
+}
+
+function mergeArrayById(localArr, remoteArr, delMap) {
+  const map = new Map();
+  [...(remoteArr || []), ...(localArr || [])].forEach(item => {
+    if (!item || !item.id || delMap[item.id]) return;
+    const prev = map.get(item.id);
+    if (!prev) { map.set(item.id, item); return; }
+    const prevT = prev.updatedAt || 0;
+    const curT = item.updatedAt || 0;
+    map.set(item.id, curT >= prevT ? item : prev);
+  });
+  return Array.from(map.values()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+}
+
+function buildSyncPayload() {
+  return {
+    version: 1,
+    updatedAt: Date.now(),
+    diaries,
+    deletedDiaries,
+    customVoca,
+    deletedVoca,
+    prefs: { theme: cfg.theme, font: cfg.font, rate: cfg.rate, voice: cfg.voice }
+  };
+}
+
+function applyRemotePayload(rp) {
+  if (!rp) return false;
+  deletedDiaries = { ...(rp.deletedDiaries || {}), ...deletedDiaries };
+  deletedVoca = { ...(rp.deletedVoca || {}), ...deletedVoca };
+  saveDelMaps();
+  const mergedD = mergeArrayById(diaries, rp.diaries, deletedDiaries);
+  const mergedV = mergeArrayById(customVoca, rp.customVoca, deletedVoca);
+  const changed = JSON.stringify(mergedD) !== JSON.stringify(diaries) || JSON.stringify(mergedV) !== JSON.stringify(customVoca);
+  diaries = mergedD;
+  customVoca = mergedV;
+  if (rp.prefs) {
+    if (rp.prefs.theme) cfg.theme = rp.prefs.theme;
+    if (rp.prefs.voice) cfg.voice = rp.prefs.voice;
+    if (rp.prefs.rate) cfg.rate = rp.prefs.rate;
+    saveCfg({ silent: true });
+  }
+  saveDiaries({ silent: true });
+  saveCustomVoca({ silent: true });
+  if (activeTab === 'list') renderList();
+  else if (activeTab === 'voca') renderVocaTab();
+  else if (activeTab === 'detail' && currentDetailId) {
+    const d = diaries.find(x => x.id === currentDetailId);
+    if (d) openDetail(d.id);
+  }
+  return changed;
+}
+
+async function syncRun(opts = {}) {
+  if (!syncOn()) return { ok: false };
+  if (syncBusy) { syncQueued = true; return { ok: true, queued: true }; }
+  const repo = (syncCfg.repo || '').trim();
+  if (!/^[^/]+\/[^/]+$/.test(repo)) throw new Error('저장소를 아이디/저장소이름 형식으로 넣어 주세요.');
+  syncBusy = true;
+  syncLastAttemptAt = Date.now();
+  setSyncBadge('busy');
+  renderSyncUI();
+  try {
+    const remote = await ghReadSyncFile(repo);
+    const rp = remote.payload;
+    applyRemotePayload(rp);
+    const nextPayload = buildSyncPayload();
+    const remoteStr = rp ? JSON.stringify({ diaries: rp.diaries, customVoca: rp.customVoca, deletedDiaries: rp.deletedDiaries, deletedVoca: rp.deletedVoca, prefs: rp.prefs }) : '';
+    const localStr = JSON.stringify({ diaries: nextPayload.diaries, customVoca: nextPayload.customVoca, deletedDiaries: nextPayload.deletedDiaries, deletedVoca: nextPayload.deletedVoca, prefs: nextPayload.prefs });
+    if (!remote.sha || remoteStr !== localStr) {
+      try {
+        await ghWriteSyncFile(repo, nextPayload, remote.sha);
+      } catch (e) {
+        if (e.status !== 409) throw e;
+        const again = await ghReadSyncFile(repo);
+        applyRemotePayload(again.payload);
+        await ghWriteSyncFile(repo, buildSyncPayload(), again.sha);
+      }
+    }
+    syncCfg.lastSyncAt = Date.now();
+    syncCfg.pauseUntil = 0;
+    saveSyncCfg();
+    setSyncBadge('ok');
+    renderSyncUI();
+    return { ok: true };
+  } catch (err) {
+    if (err && err.rateLimited) { syncCfg.pauseUntil = Date.now() + 120000; saveSyncCfg(); }
+    setSyncBadge('err');
+    renderSyncUI(err);
+    throw err;
+  } finally {
+    syncBusy = false;
+    if (syncQueued) {
+      syncQueued = false;
+      if (!syncPaused()) setTimeout(() => syncRun({ quiet: true }).catch(() => {}), 500);
+    }
+  }
+}
+
+function scheduleAutoSync() {
+  if (!syncOn()) return;
+  if (syncBusy) { syncQueued = true; return; }
+  clearTimeout(syncTimer);
+  if (syncPaused()) {
+    syncTimer = setTimeout(() => scheduleAutoSync(), syncPauseLeft() + 500);
+    return;
+  }
+  const wait = Math.max(5000, 30000 - (Date.now() - syncLastAttemptAt));
+  syncTimer = setTimeout(() => {
+    if (syncOn() && !syncBusy && !syncPaused()) syncRun({ quiet: true }).catch(() => {});
+  }, wait);
+}
+
+function maybeAutoPull(force) {
+  if (!syncOn() || syncBusy || syncPaused()) return;
+  if (!force && Date.now() - syncLastAttemptAt < 60000) return;
+  syncRun({ quiet: true }).catch(() => {});
+}
+
+document.getElementById('syncBadge').addEventListener('click', () => {
+  syncRun().then(() => showToast('동기화를 마쳤어요.')).catch(e => showToast(e.message || '동기화 실패'));
+});
+document.getElementById('btnSyncCheck').addEventListener('click', async () => {
+  syncCfg.repo = (document.getElementById('cfgSyncRepo').value.trim() || 'minmiuu7/readin-journal');
+  syncCfg.token = document.getElementById('cfgSyncToken').value.trim();
+  saveSyncCfg();
+  const st = document.getElementById('syncState');
+  st.textContent = '연결 확인 중...';
+  try {
+    const r = await ghReq(`https://api.github.com/repos/${syncCfg.repo}`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    renderSyncUI();
+    showToast('비공개 저장소 연결을 확인했어요!');
+  } catch (e) { renderSyncUI(e); }
+});
+document.getElementById('btnSyncNow').addEventListener('click', async () => {
+  syncCfg.repo = (document.getElementById('cfgSyncRepo').value.trim() || 'minmiuu7/readin-journal');
+  syncCfg.token = document.getElementById('cfgSyncToken').value.trim();
+  saveSyncCfg();
+  try {
+    await syncRun();
+    showToast('동기화가 완료됐어요!');
+  } catch (e) { showToast(e.message || '동기화 실패'); }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) maybeAutoPull(false); });
+setSyncBadge('ok');
+if (syncOn()) maybeAutoPull(true);
 
 // Init
 applyThemeAndFont();
