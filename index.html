@@ -186,17 +186,18 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
   padding:15px 16px;margin-bottom:14px;
 }
 .card-head{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
   margin-bottom:11px;
 }
-.card-title{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:6px}
-.card-sub{font-size:11px;color:var(--muted);font-weight:600}
+.card-title{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.card-sub{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
+.card-head-actions{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0}
 
 /* Buttons */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
   height:40px;padding:0 16px;border-radius:11px;font-size:13.5px;font-weight:800;
-  letter-spacing:-.02em;transition:transform .08s,background .15s;
+  letter-spacing:-.02em;white-space:nowrap;transition:transform .08s,background .15s;
 }
 .btn:active{transform:scale(.98)}
 .btn-primary{background:var(--olive);color:var(--on-accent);box-shadow:0 4px 12px rgba(79,98,40,.18)}
@@ -578,7 +579,7 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
     <div class="card">
       <div class="card-head">
         <h3 class="card-title">✍️ 영어 필사 본문 <span class="card-sub">노트 필사용</span></h3>
-        <div style="display:flex;align-items:center;gap:5px;">
+        <div class="card-head-actions">
           <button class="btn btn-soft btn-sm" id="btnWordInspect" type="button">🔍 단어 살펴보기</button>
           <button class="btn btn-soft btn-sm" id="btnCopyEn" type="button">📋 본문 복사</button>
         </div>
@@ -598,7 +599,7 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
     <div class="card">
       <div class="card-head">
         <h3 class="card-title">💡 오늘의 단어·표현 공부</h3>
-        <div style="display:flex;align-items:center;gap:5px;">
+        <div class="card-head-actions">
           <button class="btn btn-soft btn-sm" id="btnAddVocaDetail" type="button">+ 단어 추가</button>
           <button class="btn btn-ghost btn-sm" id="btnBlindToggle" type="button">🙈 뜻 가리기</button>
         </div>
