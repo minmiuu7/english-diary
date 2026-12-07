@@ -1724,6 +1724,7 @@ document.getElementById('btnTestVoice').addEventListener('click', () => {
 document.getElementById('btnSaveSettings').addEventListener('click', () => {
   cfg.apiKey = document.getElementById('cfgApiKey').value.trim();
   cfg.voice = document.getElementById('cfgVoice').value;
+  cfg.prefsUpdatedAt = Date.now();
   syncCfg.repo = (document.getElementById('cfgSyncRepo').value.trim() || 'minmiuu7/readin-journal');
   syncCfg.token = document.getElementById('cfgSyncToken').value.trim();
   saveSyncCfg();
@@ -1731,7 +1732,7 @@ document.getElementById('btnSaveSettings').addEventListener('click', () => {
   renderSyncUI();
   document.getElementById('settingsModal').hidden = true;
   showToast('설정을 저장했어요.');
-  if (syncOn()) maybeAutoPull(true);
+  if (syncOn()) syncRun('save');
 });
 document.getElementById('btnExport').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(diaries, null, 2)], { type: 'application/json' });
@@ -1859,7 +1860,7 @@ function buildSyncPayload() {
     deletedDiaries,
     customVoca,
     deletedVoca,
-    prefs: { theme: cfg.theme, font: cfg.font, rate: cfg.rate, voice: cfg.voice }
+    prefs: { theme: cfg.theme, font: cfg.font, rate: cfg.rate, voice: cfg.voice, prefsUpdatedAt: cfg.prefsUpdatedAt || 0 }
   };
 }
 
@@ -1873,10 +1874,11 @@ function applyRemotePayload(rp) {
   const changed = JSON.stringify(mergedD) !== JSON.stringify(diaries) || JSON.stringify(mergedV) !== JSON.stringify(customVoca);
   diaries = mergedD;
   customVoca = mergedV;
-  if (rp.prefs) {
+  if (rp.prefs && (rp.prefs.prefsUpdatedAt || 0) > (cfg.prefsUpdatedAt || 0)) {
     if (rp.prefs.theme) cfg.theme = rp.prefs.theme;
     if (rp.prefs.voice) cfg.voice = rp.prefs.voice;
     if (rp.prefs.rate) cfg.rate = rp.prefs.rate;
+    cfg.prefsUpdatedAt = rp.prefs.prefsUpdatedAt || Date.now();
     saveCfg({ silent: true });
   }
   saveDiaries({ silent: true });
