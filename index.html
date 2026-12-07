@@ -577,7 +577,10 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
     <div class="card">
       <div class="card-head">
         <h3 class="card-title">💡 오늘의 단어·표현 공부</h3>
-        <button class="btn btn-ghost btn-sm" id="btnBlindToggle" type="button">🙈 뜻 가리기</button>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <button class="btn btn-soft btn-sm" id="btnAddVocaDetail" type="button">+ 단어 추가</button>
+          <button class="btn btn-ghost btn-sm" id="btnBlindToggle" type="button">🙈 뜻 가리기</button>
+        </div>
       </div>
       <div class="voca-list" id="detVoca"></div>
     </div>
@@ -597,9 +600,12 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
         <button type="button" data-mode="list" class="active">단어 목록</button>
         <button type="button" data-mode="quiz">🎴 플래시카드 퀴즈</button>
       </div>
-      <div class="seg" id="vocaFilter">
-        <button type="button" data-vf="todo" class="active">복습할 단어</button>
-        <button type="button" data-vf="all">전체</button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div class="seg" id="vocaFilter">
+          <button type="button" data-vf="todo" class="active">복습할 단어</button>
+          <button type="button" data-vf="all">전체</button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAddVocaTab">+ 추가</button>
       </div>
     </div>
     <div id="vocaListArea" class="voca-list"></div>
@@ -623,6 +629,40 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
     </button>
   </div>
 </nav>
+
+<!-- 단어 추가 모달 -->
+<div class="modal-backdrop" id="vocaModal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h2>💡 단어·표현 추가</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnCloseVocaModal">닫기</button>
+    </div>
+    <div class="field-grp">
+      <label for="addWordInput">영단어 또는 숙어</label>
+      <div style="display:flex;gap:6px;">
+        <input type="text" class="field-input" id="addWordInput" placeholder="예: serendipity, take a rain check">
+        <button type="button" class="btn btn-soft btn-sm" id="btnAutoFillWord" style="height:38px;border-radius:10px;padding:0 11px;flex:0 0 auto;">✨ 자동 채우기</button>
+      </div>
+    </div>
+    <div class="field-grp">
+      <label for="addMeaningInput">뜻</label>
+      <input type="text" class="field-input" id="addMeaningInput" placeholder="한국어 뜻">
+    </div>
+    <div class="field-grp">
+      <label for="addIpaInput">발음기호 (선택)</label>
+      <input type="text" class="field-input" id="addIpaInput" placeholder="예: /ˌserənˈdɪpəti/">
+    </div>
+    <div class="field-grp">
+      <label for="addNuanceInput">뉘앙스·메모 (선택)</label>
+      <input type="text" class="field-input" id="addNuanceInput" placeholder="언제 쓰는지 간단한 메모">
+    </div>
+    <div class="field-grp">
+      <label for="addExInput">예문 (선택)</label>
+      <input type="text" class="field-input" id="addExInput" placeholder="예문 한 줄">
+    </div>
+    <button type="button" class="btn btn-primary btn-full" id="btnSaveVoca">단어장에 추가하기</button>
+  </div>
+</div>
 
 <!-- 설정 모달 -->
 <div class="modal-backdrop" id="settingsModal" hidden>
@@ -665,6 +705,7 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
 
 <script>
 const LS_DIARIES = 'eng_diary_entries_v1';
+const LS_CUSTOM_VOCA = 'eng_diary_custom_voca_v1';
 const LS_CFG = 'eng_diary_cfg_v1';
 
 const DEFAULT_CFG = {
@@ -719,6 +760,8 @@ const SAMPLE_DIARY = {
 
 let cfg = loadCfg();
 let diaries = loadDiaries();
+let customVoca = loadCustomVoca();
+let vocaTargetDiaryId = null;
 let activeTab = 'write';
 let listFilter = 'all';
 let vocaMode = 'list';
@@ -750,6 +793,15 @@ function loadDiaries() {
 }
 function saveDiaries() {
   localStorage.setItem(LS_DIARIES, JSON.stringify(diaries));
+}
+function loadCustomVoca() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(LS_CUSTOM_VOCA) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+function saveCustomVoca() {
+  localStorage.setItem(LS_CUSTOM_VOCA, JSON.stringify(customVoca));
 }
 
 function applyThemeAndFont() {
@@ -1111,6 +1163,7 @@ function createVocaCard(v, diaryId) {
       <div class="voca-btns">
         <button type="button" class="btn btn-ghost btn-sm" data-act="speak">🔊</button>
         <button type="button" class="btn btn-sm ${v.memorized ? 'btn-soft' : 'btn-ghost'}" data-act="mem">${v.memorized ? '✓ 외움' : '외웠어요'}</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-act="del" title="삭제">삭제</button>
       </div>
     </div>
     <p class="voca-meaning ${blindMode ? 'blind' : ''}"></p>
@@ -1128,12 +1181,37 @@ function createVocaCard(v, diaryId) {
   el.querySelector('[data-act="mem"]').addEventListener('click', () => {
     v.memorized = !v.memorized;
     saveDiaries();
+    saveCustomVoca();
     if (diaryId && activeTab !== 'voca') {
       const d = diaries.find(x => x.id === diaryId);
       if (d) renderDetailVoca(d);
     } else {
       renderVocaTab();
     }
+  });
+  el.querySelector('[data-act="del"]').addEventListener('click', () => {
+    if (!confirm(`'${v.word}' 단어를 삭제할까요?`)) return;
+    if (diaryId) {
+      const d = diaries.find(x => x.id === diaryId);
+      if (d) {
+        d.vocabulary = (d.vocabulary || []).filter(x => x.id !== v.id);
+        saveDiaries();
+        renderDetailVoca(d);
+      }
+    } else {
+      let removed = false;
+      const before = customVoca.length;
+      customVoca = customVoca.filter(x => x.id !== v.id);
+      if (customVoca.length !== before) { saveCustomVoca(); removed = true; }
+      if (!removed) {
+        diaries.forEach(d => {
+          if (d.vocabulary) d.vocabulary = d.vocabulary.filter(x => x.id !== v.id);
+        });
+        saveDiaries();
+      }
+      renderVocaTab();
+    }
+    showToast('단어를 삭제했어요.');
   });
   return el;
 }
@@ -1206,9 +1284,84 @@ document.querySelectorAll('#vocaFilter button').forEach(b => {
 
 function getAllVocab() {
   const list = [];
+  customVoca.forEach(v => list.push({ v, date: '직접 추가' }));
   diaries.forEach(d => (d.vocabulary || []).forEach(v => list.push({ v, date: d.date })));
   return vocaFilter === 'todo' ? list.filter(x => !x.v.memorized) : list;
 }
+
+// Add Vocab Modal
+function openVocaModal(diaryId) {
+  vocaTargetDiaryId = diaryId || null;
+  document.getElementById('addWordInput').value = '';
+  document.getElementById('addMeaningInput').value = '';
+  document.getElementById('addIpaInput').value = '';
+  document.getElementById('addNuanceInput').value = '';
+  document.getElementById('addExInput').value = '';
+  document.getElementById('vocaModal').hidden = false;
+}
+document.getElementById('btnAddVocaDetail').addEventListener('click', () => openVocaModal(currentDetailId));
+document.getElementById('btnAddVocaTab').addEventListener('click', () => openVocaModal(null));
+document.getElementById('btnCloseVocaModal').addEventListener('click', () => { document.getElementById('vocaModal').hidden = true; });
+
+document.getElementById('btnAutoFillWord').addEventListener('click', async () => {
+  const word = document.getElementById('addWordInput').value.trim();
+  if (!word) { showToast('영단어나 숙어를 먼저 입력해 주세요.'); return; }
+  if (!cfg.apiKey) { showToast('설정에서 Gemini API 키를 입력해 주세요.'); return; }
+  const btn = document.getElementById('btnAutoFillWord');
+  btn.disabled = true;
+  btn.textContent = '채우는 중...';
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(cfg.apiKey.trim())}`;
+    const prompt = `영어 단어/숙어 "${word}"에 대해 한국어 학습자용 JSON만 반환해줘: {"ipa":"발음기호","meaning":"간결한 한국어 뜻","nuance":"뉘앙스/쓰임 설명 1~2문장","example":"자연스러운 짧은 영어 예문 1개"}`;
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+    });
+    const d = await r.json();
+    const out = JSON.parse(d?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+    if (out.meaning) document.getElementById('addMeaningInput').value = out.meaning;
+    if (out.ipa) document.getElementById('addIpaInput').value = out.ipa;
+    if (out.nuance) document.getElementById('addNuanceInput').value = out.nuance;
+    if (out.example) document.getElementById('addExInput').value = out.example;
+  } catch {
+    showToast('자동 채우기에 실패했어요.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✨ 자동 채우기';
+  }
+});
+
+document.getElementById('btnSaveVoca').addEventListener('click', () => {
+  const word = document.getElementById('addWordInput').value.trim();
+  const meaning = document.getElementById('addMeaningInput').value.trim();
+  if (!word || !meaning) { showToast('영단어와 뜻을 입력해 주세요.'); return; }
+  const newItem = {
+    id: 'v-' + Date.now(),
+    word,
+    ipa: document.getElementById('addIpaInput').value.trim(),
+    meaning,
+    nuance: document.getElementById('addNuanceInput').value.trim(),
+    synonyms: [],
+    example: document.getElementById('addExInput').value.trim(),
+    memorized: false
+  };
+  if (vocaTargetDiaryId) {
+    const d = diaries.find(x => x.id === vocaTargetDiaryId);
+    if (d) {
+      d.vocabulary = d.vocabulary || [];
+      d.vocabulary.unshift(newItem);
+      saveDiaries();
+      renderDetailVoca(d);
+    }
+  } else {
+    customVoca.unshift(newItem);
+    saveCustomVoca();
+    renderVocaTab();
+  }
+  document.getElementById('vocaModal').hidden = true;
+  showToast('단어를 추가했어요!');
+});
 
 function renderVocaTab() {
   const listEl = document.getElementById('vocaListArea');
