@@ -1784,6 +1784,7 @@ function b64DecodeUtf8(b64) { return decodeURIComponent(escape(atob(b64.replace(
 
 async function ghReq(url, opts = {}) {
   const res = await fetch(url, {
+    cache: 'no-store',
     ...opts,
     headers: {
       'Accept': 'application/vnd.github+json',
@@ -1969,6 +1970,8 @@ document.getElementById('btnSyncNow').addEventListener('click', async () => {
   } catch (e) { showToast(e.message || '동기화 실패'); }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) maybeAutoPull(false); });
+window.addEventListener('focus', () => maybeAutoPull(false));
+window.addEventListener('pageshow', () => maybeAutoPull(false));
 setSyncBadge('ok');
 if (syncOn()) maybeAutoPull(true);
 
