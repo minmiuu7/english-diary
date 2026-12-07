@@ -334,6 +334,9 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
 .copy-paper .sent-span.speaking{background:var(--olive-wash);color:var(--btn-olive-ink)}
 
 /* 1:1 Korean-English Pairs (페이지로그 인용+내생각 감성) */
+.copy-paper.word-inspect-on .word-tok{border-bottom:1.5px dashed var(--olive);border-radius:4px;padding:0 1.5px;cursor:pointer;transition:background .12s}
+.copy-paper.word-inspect-on .word-tok:hover,.copy-paper.word-inspect-on .word-tok:active{background:var(--olive-wash)}
+.word-inspect-hint{margin:8px 0 0;font-size:11.5px;color:var(--accent-text);font-weight:700}
 .pair-list{display:flex;flex-direction:column;gap:9px}
 .pair-card{
   border:1px solid var(--line-soft);background:var(--panel);
@@ -575,9 +578,13 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
     <div class="card">
       <div class="card-head">
         <h3 class="card-title">✍️ 영어 필사 본문 <span class="card-sub">노트 필사용</span></h3>
-        <button class="btn btn-soft btn-sm" id="btnCopyEn" type="button">📋 본문 복사</button>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <button class="btn btn-soft btn-sm" id="btnWordInspect" type="button">🔍 단어 살펴보기</button>
+          <button class="btn btn-soft btn-sm" id="btnCopyEn" type="button">📋 본문 복사</button>
+        </div>
       </div>
       <div class="copy-paper" id="detCopyPaper"></div>
+      <p class="word-inspect-hint" id="wordInspectHint" hidden>모르는 단어를 콕 누르면 바로 단어·표현 추가 창이 열려요</p>
     </div>
 
     <div class="card">
@@ -812,6 +819,7 @@ let listFilter = 'all';
 let vocaMode = 'list';
 let vocaFilter = 'todo';
 let currentDetailId = null;
+let wordInspectMode = false;
 let previewDraft = null;
 let blindMode = false;
 let quizIdx = 0;
@@ -1316,11 +1324,57 @@ function renderList() {
   });
 }
 
+function renderCopyPaper(d) {
+  const paper = document.getElementById('detCopyPaper');
+  const btn = document.getElementById('btnWordInspect');
+  const hint = document.getElementById('wordInspectHint');
+  paper.innerHTML = '';
+  paper.classList.toggle('word-inspect-on', wordInspectMode);
+  if (btn) {
+    btn.className = 'btn btn-sm ' + (wordInspectMode ? 'btn-primary' : 'btn-soft');
+    btn.textContent = wordInspectMode ? '✓ 단어 선택 중' : '🔍 단어 살펴보기';
+  }
+  if (hint) hint.hidden = !wordInspectMode;
+
+  if (wordInspectMode) {
+    const full = d.english_full || '';
+    const parts = full.split(/([A-Za-z][A-Za-z'’-]*)/g);
+    parts.forEach(part => {
+      if (!part) return;
+      if (/^[A-Za-z][A-Za-z'’-]*$/.test(part)) {
+        const sp = document.createElement('span');
+        sp.className = 'word-tok';
+        sp.textContent = part;
+        sp.addEventListener('click', () => {
+          const clean = part.replace(/^['’]+|['’]+$/g, '');
+          if (clean) openVocaModal(currentDetailId, clean);
+        });
+        paper.appendChild(sp);
+      } else {
+        paper.appendChild(document.createTextNode(part));
+      }
+    });
+    return;
+  }
+
+  if (d.pairs && d.pairs.length) {
+    d.pairs.forEach((p, idx) => {
+      const sp = document.createElement('span');
+      sp.className = 'sent-span';
+      sp.textContent = p.en + (idx < d.pairs.length - 1 ? ' ' : '');
+      paper.appendChild(sp);
+    });
+  } else {
+    paper.textContent = d.english_full;
+  }
+}
+
 // Detail View
 function openDetail(id) {
   const d = diaries.find(x => x.id === id);
   if (!d) return;
   currentDetailId = id;
+  wordInspectMode = false;
   preloadDiaryBundle(d);
   stopSpeak();
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'list'));
@@ -1339,19 +1393,7 @@ function openDetail(id) {
   tBtn.className = 'btn btn-sm ' + (d.transcribed ? 'btn-done-active' : 'btn-primary');
   tBtn.textContent = d.transcribed ? '✓ 필사 완료됨' : '✍️ 필사 완료 체크';
 
-  // Copy Paper (sentence spans for live highlighting during speech)
-  const paper = document.getElementById('detCopyPaper');
-  paper.innerHTML = '';
-  if (d.pairs && d.pairs.length) {
-    d.pairs.forEach((p, idx) => {
-      const sp = document.createElement('span');
-      sp.className = 'sent-span';
-      sp.textContent = p.en + (idx < d.pairs.length - 1 ? ' ' : '');
-      paper.appendChild(sp);
-    });
-  } else {
-    paper.textContent = d.english_full;
-  }
+  renderCopyPaper(d);
 
   // Pairs
   const pairsEl = document.getElementById('detPairs');
@@ -1477,6 +1519,17 @@ document.getElementById('btnDeleteDiary').addEventListener('click', () => {
   switchTab('list');
   showToast('삭제했어요.');
 });
+document.getElementById('btnWordInspect').addEventListener('click', () => {
+  const d = diaries.find(x => x.id === currentDetailId);
+  if (!d) return;
+  const sel = (window.getSelection && window.getSelection().toString() || '').trim();
+  if (sel && /[A-Za-z]/.test(sel)) {
+    openVocaModal(currentDetailId, sel);
+    return;
+  }
+  wordInspectMode = !wordInspectMode;
+  renderCopyPaper(d);
+});
 document.getElementById('btnCopyEn').addEventListener('click', async () => {
   const d = diaries.find(x => x.id === currentDetailId);
   if (!d) return;
@@ -1529,20 +1582,23 @@ function getAllVocab() {
 }
 
 // Add Vocab Modal
-function openVocaModal(diaryId) {
+function openVocaModal(diaryId, prefillWord) {
   vocaTargetDiaryId = diaryId || null;
-  document.getElementById('addWordInput').value = '';
+  document.getElementById('addWordInput').value = prefillWord || '';
   document.getElementById('addMeaningInput').value = '';
   document.getElementById('addIpaInput').value = '';
   document.getElementById('addNuanceInput').value = '';
   document.getElementById('addExInput').value = '';
   document.getElementById('vocaModal').hidden = false;
+  if (prefillWord && cfg.apiKey) {
+    autoFillVocaWord();
+  }
 }
 document.getElementById('btnAddVocaDetail').addEventListener('click', () => openVocaModal(currentDetailId));
 document.getElementById('btnAddVocaTab').addEventListener('click', () => openVocaModal(null));
 document.getElementById('btnCloseVocaModal').addEventListener('click', () => { document.getElementById('vocaModal').hidden = true; });
 
-document.getElementById('btnAutoFillWord').addEventListener('click', async () => {
+async function autoFillVocaWord() {
   const word = document.getElementById('addWordInput').value.trim();
   if (!word) { showToast('영단어나 숙어를 먼저 입력해 주세요.'); return; }
   if (!cfg.apiKey) { showToast('설정에서 Gemini API 키를 입력해 주세요.'); return; }
@@ -1569,7 +1625,8 @@ document.getElementById('btnAutoFillWord').addEventListener('click', async () =>
     btn.disabled = false;
     btn.textContent = '✨ 자동 채우기';
   }
-});
+}
+document.getElementById('btnAutoFillWord').addEventListener('click', autoFillVocaWord);
 
 document.getElementById('btnSaveVoca').addEventListener('click', () => {
   const word = document.getElementById('addWordInput').value.trim();
