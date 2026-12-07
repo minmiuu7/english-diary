@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#FAF8F3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="영어필사일기">
+<meta name="application-name" content="영어필사일기">
+<title>영어필사일기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#FAF8F3;
+  --paper:#FFFFFF;
+  --panel:#FCFBF7;
+  --panel-hover:#F6F3EA;
+  --ink:#2B2923;
+  --ink-2:#55514A;
+  --muted:#8E897D;
+  --line:#E8E3D7;
+  --line-soft:#EFEBE1;
+  --olive:#4F6228;
+  --olive-soft:#C8D88A;
+  --olive-wash:#EEF3DA;
+  --olive-deep:#43541F;
+  --btn-olive-ink:#3C4C1D;
+  --accent-text:#4F6228;
+  --on-accent:#FFFFFF;
+  --peach:#F8EADD;
+  --peach-edge:#EDD9C4;
+  --peach-ink:#66513B;
+  --review-bg:#EEF3DF;
+  --review-edge:#D5E1BF;
+  --review-ink:#46561F;
+  --date-bg:#E1EDF9;
+  --date-line:#B7D2EE;
+  --date-ink:#23517A;
+  --gray-card:#F1F0EA;
+  --topbar-bg:rgba(250,248,243,.88);
+  --topbar-line:rgba(232,227,215,.65);
+  --tabbar-bg:rgba(252,251,247,.95);
+  --tabbar-line:rgba(232,227,215,.8);
+  --seg-bg:#F1F0EA;
+  --seg-ink:#7A7568;
+  --seg-active-bg:#FFFFFF;
+  --seg-active-ink:#2B2923;
+  --field-bg:#FFFFFF;
+  --field-line:#E4DFD2;
+  --field-focus:#C8D88A;
+  --field-ring:rgba(200,216,138,.28);
+  --shadow-sm:0 1px 2px rgba(60,52,36,.05);
+  --shadow:0 6px 18px rgba(60,52,36,.08);
+  --r-lg:20px;
+  --r-md:15px;
+  --tabbar-h:calc(62px + env(safe-area-inset-bottom));
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --font-copy:var(--sans);
+}
+
+/* 어스 */
+[data-theme="earth"]{
+  --bg:#FFF6E1; --paper:#FFFCF3; --panel:#FFF9EB; --panel-hover:#FBF1DC;
+  --ink:#302B21; --ink-2:#57503F; --muted:#8C8372;
+  --line:#E7DABE; --line-soft:#F1E6CE;
+  --olive:#649B92; --olive-soft:#AFD0CA; --olive-wash:#E5F1EF;
+  --olive-deep:#548A82; --btn-olive-ink:#1F4A45; --accent-text:#3B6B64; --on-accent:#0E2A26;
+  --date-bg:#FBEBE0; --date-line:#EFCDBA; --date-ink:#8A4A2C;
+  --peach:#FFEFCA; --peach-edge:#E6D9BE; --peach-ink:#5A4C33;
+  --review-bg:#E5F1EF; --review-edge:#C6DEDA; --review-ink:#2F5A54;
+  --gray-card:#F3ECDD;
+  --topbar-bg:rgba(255,246,225,.85); --topbar-line:rgba(179,170,153,.42);
+  --tabbar-bg:rgba(255,250,238,.95); --tabbar-line:rgba(179,170,153,.45);
+  --seg-bg:rgba(179,170,153,.30); --seg-ink:#6B6252; --seg-active-bg:#B3AA99; --seg-active-ink:#2E2A22;
+  --field-bg:#FFFCF3; --field-line:#E0D3B6; --field-focus:#649B92; --field-ring:rgba(100,155,146,.26);
+}
+/* 스프링 */
+[data-theme="spring"]{
+  --bg:#F7FBF5; --paper:#FFFFFF; --panel:#FCFDFA; --panel-hover:#EFF6EE;
+  --ink:#272B26; --ink-2:#505850; --muted:#88907F;
+  --line:#DDEBDC; --line-soft:#EAF3E9;
+  --olive:#90B787; --olive-soft:#C3DBBC; --olive-wash:#EDF6EA;
+  --olive-deep:#7DA773; --btn-olive-ink:#2B4A22; --accent-text:#46763A; --on-accent:#1E3517;
+  --date-bg:#E4F0FC; --date-line:#B1D4F2; --date-ink:#25608F;
+  --peach:#FDEBE7; --peach-edge:#F8CBC1; --peach-ink:#7C3A2E;
+  --review-bg:#E9F3FC; --review-edge:#C3DCF3; --review-ink:#2F6390;
+  --gray-card:#EFF4ED;
+  --topbar-bg:rgba(247,251,245,.84); --topbar-line:rgba(144,183,135,.35);
+  --tabbar-bg:rgba(250,253,249,.95); --tabbar-line:rgba(123,176,224,.35);
+  --seg-bg:rgba(123,176,224,.26); --seg-ink:#5F6B74; --seg-active-bg:#7BB0E0; --seg-active-ink:#17334B;
+  --field-bg:#FFFFFF; --field-line:#DCE9DA; --field-focus:#7BB0E0; --field-ring:rgba(123,176,224,.26);
+}
+/* 내추럴 */
+[data-theme="natural"]{
+  --bg:#FFF6DE; --paper:#FFFDF4; --panel:#FFFAE9; --panel-hover:#FBF2D6;
+  --ink:#2C2814; --ink-2:#544E2C; --muted:#8A8360;
+  --line:#EADDAD; --line-soft:#F2E7C6;
+  --olive:#D1BF4E; --olive-soft:#E3D794; --olive-wash:#FBF4D6;
+  --olive-deep:#C0AE3E; --btn-olive-ink:#3A3308; --accent-text:#6E6412; --on-accent:#2C2814;
+  --date-bg:#EAEAF6; --date-line:#C1C1E2; --date-ink:#3B3B6D;
+  --peach:#EFEFF8; --peach-edge:#D2D2E8; --peach-ink:#3E3E6B;
+  --review-bg:#FBF4D6; --review-edge:#E3D794; --review-ink:#6E6412;
+  --gray-card:#F4EDD5;
+  --topbar-bg:rgba(255,246,222,.85); --topbar-line:rgba(209,191,78,.35);
+  --tabbar-bg:rgba(255,251,236,.95); --tabbar-line:rgba(153,153,204,.32);
+  --seg-bg:rgba(153,153,204,.24); --seg-ink:#6F6A82; --seg-active-bg:#9999CC; --seg-active-ink:#22224A;
+  --field-bg:#FFFDF4; --field-line:#E4D6A2; --field-focus:#D1BF4E; --field-ring:rgba(209,191,78,.28);
+}
+/* 비비드 */
+[data-theme="vivid"]{
+  --bg:#FFFFFF; --paper:#FFFFFF; --panel:#FFFFFF; --panel-hover:#F3F4EE;
+  --ink:#111111; --ink-2:#333333; --muted:#666666;
+  --line:#111111; --line-soft:#DDDDD7;
+  --olive:#DAF22C; --olive-soft:#111111; --olive-wash:#F3F4EE;
+  --olive-deep:#C9E01E; --btn-olive-ink:#111111; --accent-text:#111111; --on-accent:#111111;
+  --date-bg:#FFFFFF; --date-line:#111111; --date-ink:#111111;
+  --peach:#FFF0E8; --peach-edge:#111111; --peach-ink:#111111;
+  --review-bg:#F4FBC4; --review-edge:#111111; --review-ink:#111111;
+  --gray-card:#F3F4EE;
+  --topbar-bg:rgba(255,255,255,.94); --topbar-line:#111111;
+  --tabbar-bg:rgba(255,255,255,.97); --tabbar-line:#111111;
+  --seg-bg:#F3F4EE; --seg-ink:#333333; --seg-active-bg:#FFFFFF; --seg-active-ink:#111111;
+  --field-bg:#FFFFFF; --field-line:#111111; --field-focus:#111111; --field-ring:rgba(17,17,17,.13);
+}
+[data-theme="vivid"] .btn-primary{border:1.5px solid #111111;box-shadow:none}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;border:0;background:none;padding:0;cursor:pointer;color:inherit}
+input,textarea,select{font-family:inherit;color:var(--ink)}
+
+/* Topbar */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:var(--topbar-bg);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--topbar-line);
+}
+.topbar-inner{
+  max-width:680px;margin:0 auto;padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-mark{
+  width:32px;height:32px;border-radius:10px;background:var(--olive-wash);
+  border:1px solid var(--olive-soft);display:grid;place-items:center;
+  font-size:16px;flex:0 0 auto;
+}
+.brand-txt h1{margin:0;font-size:17px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.brand-txt p{margin:2px 0 0;font-size:11px;color:var(--muted);letter-spacing:-.01em}
+.top-actions{display:flex;align-items:center;gap:6px}
+.icon-btn{
+  height:34px;padding:0 11px;border-radius:999px;
+  background:var(--paper);border:1px solid var(--line);
+  font-size:12px;font-weight:700;color:var(--ink-2);
+  display:inline-flex;align-items:center;gap:5px;
+  box-shadow:var(--shadow-sm);
+}
+.icon-btn:hover{background:var(--panel-hover)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.sync-dot.ok{background:var(--olive)}
+
+/* Main Container */
+.wrap{
+  max-width:680px;margin:0 auto;
+  padding:16px 16px calc(var(--tabbar-h) + 28px);
+}
+.view[hidden]{display:none !important}
+
+/* Cards & Common */
+.card{
+  background:var(--paper);border:1px solid var(--line);
+  border-radius:var(--r-md);box-shadow:var(--shadow-sm);
+  padding:15px 16px;margin-bottom:14px;
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:11px;
+}
+.card-title{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:6px}
+.card-sub{font-size:11px;color:var(--muted);font-weight:600}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:40px;padding:0 16px;border-radius:11px;font-size:13.5px;font-weight:800;
+  letter-spacing:-.02em;transition:transform .08s,background .15s;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--olive);color:var(--on-accent);box-shadow:0 4px 12px rgba(79,98,40,.18)}
+.btn-primary:hover{background:var(--olive-deep)}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed}
+.btn-soft{background:var(--olive-wash);color:var(--accent-text);border:1px solid var(--olive-soft)}
+.btn-soft:hover{background:var(--olive-soft);color:var(--btn-olive-ink)}
+.btn-ghost{background:var(--gray-card);color:var(--ink-2);border:1px solid var(--line-soft)}
+.btn-ghost:hover{background:var(--panel-hover)}
+.btn-sm{height:30px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:700}
+.btn-full{width:100%}
+
+/* Meta Row (페이지로그 스타일 날짜+옵션 한 줄) */
+.meta-row{
+  display:grid;grid-template-columns:minmax(0,158px) minmax(0,1fr);gap:8px;
+  align-items:center;margin-bottom:11px;
+}
+.date-input{
+  width:100%;height:38px;border:1px solid var(--field-line);border-radius:10px;
+  background-color:var(--field-bg);padding:0 10px 0 32px;
+  font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.02em;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A29C8E' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.6' y='5' width='16.8' height='15.4' rx='2.6'/%3E%3Cpath d='M8 3.2v3.5M16 3.2v3.5M3.6 9.8h16.8'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:10px 50%;background-size:14px 14px;
+}
+.date-input:focus{outline:none;border-color:var(--field-focus);box-shadow:0 0 0 3px var(--field-ring)}
+.date-input::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:0;width:100%;height:100%;cursor:pointer}
+.date-wrap{position:relative}
+.mood-input{
+  width:100%;height:38px;border:1px solid var(--field-line);border-radius:10px;
+  background:var(--field-bg);padding:0 12px;font-size:13px;
+}
+.mood-input:focus{outline:none;border-color:var(--field-focus);box-shadow:0 0 0 3px var(--field-ring)}
+
+.diary-textarea{
+  width:100%;min-height:130px;border:1px solid var(--field-line);border-radius:12px;
+  background:var(--field-bg);padding:12px 13px;font-size:16px;line-height:1.65;
+  letter-spacing:-.01em;resize:vertical;outline:none;
+}
+.diary-textarea:focus{border-color:var(--field-focus);box-shadow:0 0 0 3px var(--field-ring)}
+.write-hint{margin:8px 0 12px;font-size:11.5px;color:var(--muted);line-height:1.5}
+
+.loading-box{
+  margin-top:12px;padding:14px;border-radius:12px;
+  background:var(--olive-wash);border:1px solid var(--olive-soft);
+  display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;color:var(--accent-text);
+}
+.loading-box[hidden]{display:none}
+.spinner{
+  width:16px;height:16px;border:2.2px solid var(--olive-soft);border-top-color:var(--olive);
+  border-radius:50%;animation:spin .8s linear infinite;flex:0 0 auto;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Diary List */
+.seg{
+  display:inline-flex;background:var(--seg-bg);border-radius:999px;padding:3px;gap:2px;
+}
+.seg button{
+  height:28px;padding:0 12px;border-radius:999px;font-size:11.5px;font-weight:700;
+  color:var(--seg-ink);
+}
+.seg button.active{
+  background:var(--seg-active-bg);color:var(--seg-active-ink);
+  box-shadow:0 1px 3px rgba(60,52,36,.12);
+}
+
+.list-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:12px;flex-wrap:wrap;
+}
+.diary-item{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:13px 15px;margin-bottom:10px;cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+.diary-item:hover{background:var(--panel-hover);border-color:var(--olive-soft)}
+.diary-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.diary-item-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.date-pill{
+  font-size:11px;font-weight:800;color:var(--date-ink);
+  background:var(--date-bg);border:1px solid var(--date-line);
+  border-radius:999px;padding:2px 8px;
+}
+.status-pill{
+  font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;
+}
+.status-pill.done{background:var(--olive-wash);border:1px solid var(--olive-soft);color:var(--accent-text)}
+.status-pill.todo{background:var(--gray-card);border:1px solid var(--line);color:var(--muted)}
+.voca-count-pill{font-size:10.5px;font-weight:700;color:var(--muted)}
+.diary-item-en{
+  margin:0;font-family:var(--font-copy);font-size:14.5px;line-height:1.55;
+  color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.diary-item-ko{
+  margin:5px 0 0;font-size:12px;color:var(--muted);line-height:1.45;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* Detail View — Transcription & Audio */
+.detail-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;
+}
+.audio-bar{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:10px 12px;margin-bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.audio-controls{display:flex;align-items:center;gap:6px}
+.speed-chips{display:flex;align-items:center;gap:4px}
+.speed-chip{
+  height:27px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;
+  background:var(--paper);border:1px solid var(--line);color:var(--ink-2);
+}
+.speed-chip.active{background:var(--olive);border-color:var(--olive);color:var(--on-accent)}
+
+/* Clean Paper for English Transcription (no lines, same crisp font) */
+.copy-paper{
+  background:var(--panel);
+  border:1px solid var(--line-soft);
+  border-radius:12px;
+  padding:14px 15px;
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.85;
+  color:var(--ink);
+  letter-spacing:-.005em;
+  word-break:break-word;
+}
+.copy-paper .sent-span{transition:background .2s;border-radius:4px;padding:1px 0}
+.copy-paper .sent-span.speaking{background:var(--olive-wash);color:var(--btn-olive-ink)}
+
+/* 1:1 Korean-English Pairs (페이지로그 인용+내생각 감성) */
+.pair-list{display:flex;flex-direction:column;gap:9px}
+.pair-card{
+  border:1px solid var(--line-soft);background:var(--panel);
+  border-radius:12px;padding:10px 12px;
+}
+.pair-en-row{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+  background:var(--peach);border:1px solid var(--peach-edge);
+  border-radius:9px;padding:9px 11px;color:var(--peach-ink);
+}
+.pair-en{font-family:var(--font-copy);font-size:14.5px;line-height:1.65;margin:0;flex:1}
+.pair-play{
+  flex:0 0 auto;width:28px;height:28px;border-radius:50%;
+  background:rgba(255,255,255,.75);border:1px solid var(--peach-edge);
+  display:grid;place-items:center;font-size:12px;color:var(--peach-ink);
+}
+.pair-play:hover{background:#FFFFFF}
+.pair-ko{
+  position:relative;margin:8px 0 0;padding-left:16px;
+  font-size:13px;line-height:1.65;color:var(--ink-2);letter-spacing:-.02em;
+}
+.pair-ko::before{
+  content:"↳";position:absolute;left:0;top:0;font-size:11px;line-height:1.9;color:var(--muted);
+}
+
+/* Vocabulary Cards (싸다보카 스타일) */
+.voca-list{display:flex;flex-direction:column;gap:10px}
+.voca-card{
+  border:1px solid var(--line);background:var(--panel);
+  border-radius:13px;padding:12px 14px;
+}
+.voca-card.memorized{opacity:.76;background:var(--gray-card)}
+.voca-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.voca-word-wrap{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.voca-word{font-size:16.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.voca-ipa{font-size:12px;color:var(--muted);font-family:var(--sans)}
+.voca-btns{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.voca-meaning{font-size:14px;font-weight:700;color:var(--accent-text);margin:0 0 7px}
+.voca-meaning.blind{
+  color:transparent;background:var(--line-soft);border-radius:6px;
+  display:inline-block;padding:0 8px;user-select:none;cursor:pointer;
+}
+.voca-nuance{
+  margin:0 0 8px;padding:8px 10px;border-radius:9px;
+  background:var(--review-bg);border:1px solid var(--review-edge);
+  font-size:12.5px;line-height:1.55;color:var(--review-ink);
+}
+.voca-syns{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.syn-chip{
+  font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;
+  background:var(--paper);border:1px solid var(--line);color:var(--ink-2);
+}
+.voca-ex{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+
+/* Quiz Card */
+.quiz-box{
+  background:var(--paper);border:1px solid var(--line);border-radius:18px;
+  padding:24px 18px;text-align:center;box-shadow:var(--shadow);
+}
+.quiz-progress{font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:14px}
+.quiz-word{font-size:26px;font-weight:800;margin:0 0 6px;color:var(--ink)}
+.quiz-ipa{font-size:13px;color:var(--muted);margin:0 0 14px}
+.quiz-reveal{
+  margin-top:16px;padding-top:16px;border-top:1px dashed var(--line);text-align:left;
+}
+.quiz-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+
+/* Bottom Tabbar */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:35;
+  height:var(--tabbar-h);padding-bottom:env(safe-area-inset-bottom);
+  background:var(--tabbar-bg);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--tabbar-line);
+}
+.tabbar-inner{
+  max-width:680px;height:62px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(3,1fr);
+}
+.tab-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:10.5px;font-weight:700;color:var(--muted);
+}
+.tab-btn .tab-ico{
+  width:38px;height:26px;border-radius:999px;display:grid;place-items:center;font-size:15px;
+  transition:background .15s;
+}
+.tab-btn.active{color:var(--accent-text)}
+.tab-btn.active .tab-ico{background:var(--olive-wash)}
+
+/* Modal */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:50;background:rgba(30,27,20,.38);
+  display:flex;align-items:flex-end;justify-content:center;padding:12px;
+}
+.modal-backdrop[hidden]{display:none !important}
+@media(min-width:600px){.modal-backdrop{align-items:center}}
+.modal{
+  width:100%;max-width:480px;max-height:86vh;overflow-y:auto;
+  background:var(--bg);border:1px solid var(--line);border-radius:20px;
+  padding:18px 18px 20px;box-shadow:0 18px 48px rgba(40,35,24,.22);
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.modal-head h2{margin:0;font-size:16px;font-weight:800}
+.field-grp{margin-bottom:13px}
+.field-grp label{display:block;font-size:12px;font-weight:800;color:var(--ink-2);margin-bottom:5px}
+.field-input{
+  width:100%;height:38px;border:1px solid var(--field-line);border-radius:10px;
+  background:var(--field-bg);padding:0 11px;font-size:13.5px;
+}
+.field-input:focus{outline:none;border-color:var(--field-focus);box-shadow:0 0 0 3px var(--field-ring)}
+.theme-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.theme-opt{
+  padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);
+  font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px;
+}
+.theme-opt.active{border-color:var(--olive);background:var(--olive-wash);color:var(--accent-text)}
+.swatch{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:0 0 auto}
+
+.toast{
+  position:fixed;left:50%;bottom:calc(var(--tabbar-h) + 14px);transform:translateX(-50%);
+  z-index:60;background:rgba(43,41,35,.92);color:#FFFFFF;
+  padding:8px 15px;border-radius:999px;font-size:12px;font-weight:700;
+  box-shadow:0 6px 16px rgba(0,0,0,.18);transition:opacity .2s;
+}
+.toast[hidden]{display:none}
+details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">✍️</div>
+      <div class="brand-txt">
+        <h1>영어필사일기</h1>
+        <p id="topSub">오늘의 기록을 영어로 남기는 노트</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnSettings" type="button">
+        <span class="sync-dot" id="keyDot"></span>
+        <span>⚙️ 설정</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 1. 새 일기 작성 -->
+  <section class="view" id="viewWrite">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">📝 오늘의 한국어 일기</h2>
+        <span class="card-sub" id="apiBadge">Gemini 연결 확인 필요</span>
+      </div>
+      <div class="meta-row">
+        <div class="date-wrap"><input type="date" class="date-input" id="writeDate"></div>
+        <input type="text" class="mood-input" id="writeTitle" placeholder="제목 (비워두면 자동)">
+      </div>
+      <textarea class="diary-textarea" id="writeRaw" placeholder="오늘 있었던 일이나 생각을 편하게 막 적어보세요. 어색하거나 구어체여도 다듬어서 예쁜 영어 일기로 바꿔 드려요."></textarea>
+      <p class="write-hint">💡 변환 버튼을 누르면 한국어 다듬기 · 영어 필사 본문 · 한영 대조 · 싸다보카식 단어장이 한 번에 만들어져요.</p>
+      <button class="btn btn-primary btn-full" id="btnConvert" type="button">✨ 자연스럽게 다듬고 영어로 변환하기</button>
+      <div class="loading-box" id="convertLoading" hidden>
+        <div class="spinner"></div>
+        <span id="convertStatus">제미나이가 문장을 다듬고 영어 일기와 단어장을 만드는 중...</span>
+      </div>
+    </div>
+
+    <!-- 변환 결과 미리보기 -->
+    <div id="previewArea" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">✍️ 영어 필사 본문 미리보기</h2>
+          <button class="btn btn-soft btn-sm" id="btnPreviewSpeak" type="button">🔊 들어보기</button>
+        </div>
+        <textarea class="diary-textarea" id="prevEn" style="min-height:110px;font-family:var(--font-copy);font-size:15.5px;"></textarea>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">📖 한영 대조 & 단어 (<span id="prevVocaCnt">0</span>개)</h2>
+        </div>
+        <div class="pair-list" id="prevPairs"></div>
+        <div style="margin-top:14px;display:flex;gap:8px;">
+          <button class="btn btn-ghost" id="btnDiscardPreview" type="button" style="flex:0 0 auto;">다시 쓰기</button>
+          <button class="btn btn-primary" id="btnSaveDiary" type="button" style="flex:1;">💾 일기장에 저장하기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 일기장 목록 -->
+  <section class="view" id="viewList" hidden>
+    <div class="list-toolbar">
+      <div class="seg" id="listFilter">
+        <button type="button" data-filter="all" class="active">전체</button>
+        <button type="button" data-filter="todo">필사 전</button>
+        <button type="button" data-filter="done">필사 완료</button>
+      </div>
+      <span class="card-sub" id="listCount">총 0편</span>
+    </div>
+    <div id="diaryList"></div>
+  </section>
+
+  <!-- 3. 일기 상세 / 필사 뷰 -->
+  <section class="view" id="viewDetail" hidden>
+    <div class="detail-top">
+      <button class="btn btn-ghost btn-sm" id="btnBackList" type="button">← 목록으로</button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="btn btn-sm" id="btnToggleTranscribed" type="button">✍️ 필사 완료 체크</button>
+        <button class="btn btn-ghost btn-sm" id="btnDeleteDiary" type="button">삭제</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:13px 15px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+        <span class="date-pill" id="detDate"></span>
+        <span class="status-pill" id="detStatus"></span>
+      </div>
+      <h2 id="detTitle" style="margin:4px 0 0;font-size:17px;font-weight:800;letter-spacing:-.02em;"></h2>
+    </div>
+
+    <div class="audio-bar">
+      <div class="audio-controls">
+        <button class="btn btn-primary btn-sm" id="btnSpeakAll" type="button">▶ 전체 듣기</button>
+        <button class="btn btn-ghost btn-sm" id="btnSpeakStop" type="button" hidden>⏹ 멈춤</button>
+      </div>
+      <div class="speed-chips" id="speedChips">
+        <button type="button" class="speed-chip" data-rate="0.8">0.8x</button>
+        <button type="button" class="speed-chip active" data-rate="1.0">1.0x</button>
+        <button type="button" class="speed-chip" data-rate="1.2">1.2x</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">✍️ 영어 필사 본문 <span class="card-sub">노트 필사용</span></h3>
+        <button class="btn btn-soft btn-sm" id="btnCopyEn" type="button">📋 본문 복사</button>
+      </div>
+      <div class="copy-paper" id="detCopyPaper"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">📖 한영 대조</h3>
+        <span class="card-sub">🔊 누르면 문장별 재생</span>
+      </div>
+      <div class="pair-list" id="detPairs"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">💡 오늘의 단어·표현 공부</h3>
+        <button class="btn btn-ghost btn-sm" id="btnBlindToggle" type="button">🙈 뜻 가리기</button>
+      </div>
+      <div class="voca-list" id="detVoca"></div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>📝 내가 처음 쓴 한국어 원문 보기</summary>
+        <p id="detRaw" style="margin:10px 0 0;font-size:13px;line-height:1.65;color:var(--ink-2);white-space:pre-wrap;"></p>
+      </details>
+    </div>
+  </section>
+
+  <!-- 4. 싸다보카 스타일 단어장 -->
+  <section class="view" id="viewVoca" hidden>
+    <div class="list-toolbar">
+      <div class="seg" id="vocaMode">
+        <button type="button" data-mode="list" class="active">단어 목록</button>
+        <button type="button" data-mode="quiz">🎴 플래시카드 퀴즈</button>
+      </div>
+      <div class="seg" id="vocaFilter">
+        <button type="button" data-vf="todo" class="active">복습할 단어</button>
+        <button type="button" data-vf="all">전체</button>
+      </div>
+    </div>
+    <div id="vocaListArea" class="voca-list"></div>
+    <div id="vocaQuizArea" hidden></div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <div class="tabbar-inner">
+    <button type="button" class="tab-btn active" data-tab="write">
+      <span class="tab-ico">✍️</span>
+      <span>새 일기</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="list">
+      <span class="tab-ico">📖</span>
+      <span>일기장</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="voca">
+      <span class="tab-ico">💡</span>
+      <span>단어장</span>
+    </button>
+  </div>
+</nav>
+
+<!-- 설정 모달 -->
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h2>⚙️ 설정</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnCloseSettings">닫기</button>
+    </div>
+    <div class="field-grp">
+      <label for="cfgApiKey">Google Gemini API 키 (기기 브라우저에만 저장)</label>
+      <div style="display:flex;gap:6px;">
+        <input type="password" class="field-input" id="cfgApiKey" placeholder="AIzaSy...">
+        <button type="button" class="btn btn-soft btn-sm" id="btnTestKey" style="height:38px;border-radius:10px;padding:0 12px;flex:0 0 auto;">연결 확인</button>
+      </div>
+      <p id="cfgKeyMsg" style="margin:5px 0 0;font-size:11px;color:var(--muted);"></p>
+    </div>
+    <div class="field-grp">
+      <label>컬러 테마 (페이지로그 동일)</label>
+      <div class="theme-grid" id="themeGrid">
+        <button type="button" class="theme-opt active" data-theme="default"><span class="swatch" style="background:#4F6228"></span>기본</button>
+        <button type="button" class="theme-opt" data-theme="earth"><span class="swatch" style="background:#649B92"></span>어스</button>
+        <button type="button" class="theme-opt" data-theme="spring"><span class="swatch" style="background:#90B787"></span>스프링</button>
+        <button type="button" class="theme-opt" data-theme="natural"><span class="swatch" style="background:#D1BF4E"></span>내추럴</button>
+        <button type="button" class="theme-opt" data-theme="vivid" style="grid-column:1/-1"><span class="swatch" style="background:#DAF22C"></span>비비드</button>
+      </div>
+    </div>
+    <div class="field-grp">
+      <label>데이터 백업 (JSON)</label>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnExport">내보내기</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnImport">불러오기</button>
+        <input type="file" id="importFile" accept=".json" hidden>
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary btn-full" id="btnSaveSettings">저장</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const LS_DIARIES = 'eng_diary_entries_v1';
+const LS_CFG = 'eng_diary_cfg_v1';
+
+const DEFAULT_CFG = {
+  apiKey: '',
+  theme: 'default',
+  font: 'sans',
+  rate: 1.0
+};
+
+const SAMPLE_DIARY = {
+  id: 'sample-2026-12-07',
+  date: '2026-12-07',
+  title: '비 오는 날, 따뜻한 라멘 한 그릇',
+  raw_ko: '오늘 진짜 피곤했다 아침에 비와서 우산 챙겼는데 버스에 두고내릴뻔함ㅋㅋ 그래도 점심에 따뜻한 라멘 먹고 좀 살아남. 퇴근하고 집와서 식물에 물주고 쉬는중인데 내일은 날씨 맑았으면 좋겠다.',
+  polished_ko: '오늘 정말 피곤한 하루였다. 아침부터 비가 내려 챙겨 나간 우산을 하마터면 버스에 두고 내릴 뻔했다. 다행히 점심으로 따뜻한 라멘 한 그릇을 먹고 기운을 차릴 수 있었다. 퇴근 후 집에 돌아와 반려식물들에 물을 주고 쉬는 중인데, 내일은 하늘이 맑았으면 좋겠다.',
+  english_full: "Today was completely exhausting. I brought an umbrella because of the morning rain and nearly left it behind on the bus. Fortunately, a warm bowl of ramen at lunch helped me pull through. Now I'm unwinding at home after watering my plants, hoping for clear skies tomorrow.",
+  pairs: [
+    { ko: '오늘 정말 피곤한 하루였다.', en: 'Today was completely exhausting.' },
+    { ko: '아침부터 비가 내려 챙겨 나간 우산을 하마터면 버스에 두고 내릴 뻔했다.', en: 'I brought an umbrella because of the morning rain and nearly left it behind on the bus.' },
+    { ko: '다행히 점심으로 따뜻한 라멘 한 그릇을 먹고 기운을 차릴 수 있었다.', en: 'Fortunately, a warm bowl of ramen at lunch helped me pull through.' },
+    { ko: '퇴근 후 집에 돌아와 반려식물들에 물을 주고 쉬는 중인데, 내일은 하늘이 맑았으면 좋겠다.', en: "Now I'm unwinding at home after watering my plants, hoping for clear skies tomorrow." }
+  ],
+  vocabulary: [
+    {
+      id: 'v1', word: 'exhausting', ipa: '/ɪɡˈzɔːstɪŋ/',
+      meaning: '기진맥진하게 만드는, 진이 빠지는',
+      nuance: '단순히 tired보다 훨씬 지치고 에너지가 바닥난 하루를 표현할 때 딱 좋아요.',
+      synonyms: ['draining', 'tiring', 'wearing'],
+      example: 'Today was completely exhausting.',
+      memorized: false
+    },
+    {
+      id: 'v2', word: 'pull through', ipa: '/pʊl θruː/',
+      meaning: '힘든 상황을 버텨내다, 기운을 차리다',
+      nuance: '지치거나 힘들 때 맛있는 음식이나 휴식 덕분에 살아난 느낌을 살려주는 숙어예요.',
+      synonyms: ['get through', 'bounce back', 'make it'],
+      example: 'Fortunately, a warm bowl of ramen at lunch helped me pull through.',
+      memorized: false
+    },
+    {
+      id: 'v3', word: 'unwind', ipa: '/ˌʌnˈwaɪnd/',
+      meaning: '(긴장을 풀고) 편히 쉬다',
+      nuance: '퇴근 후 집에서 팽팽했던 마음을 느슨하게 풀며 휴식할 때 원어민이 정말 자주 써요.',
+      synonyms: ['relax', 'wind down', 'decompress'],
+      example: "Now I'm unwinding at home after watering my plants.",
+      memorized: false
+    }
+  ],
+  transcribed: false,
+  createdAt: Date.now()
+};
+
+let cfg = loadCfg();
+let diaries = loadDiaries();
+let activeTab = 'write';
+let listFilter = 'all';
+let vocaMode = 'list';
+let vocaFilter = 'todo';
+let currentDetailId = null;
+let previewDraft = null;
+let blindMode = false;
+let quizIdx = 0;
+let quizFlipped = false;
+let quizDeck = [];
+
+function loadCfg() {
+  try {
+    return Object.assign({}, DEFAULT_CFG, JSON.parse(localStorage.getItem(LS_CFG) || '{}'));
+  } catch { return { ...DEFAULT_CFG }; }
+}
+function saveCfg() {
+  localStorage.setItem(LS_CFG, JSON.stringify(cfg));
+  applyThemeAndFont();
+  updateKeyIndicator();
+}
+function loadDiaries() {
+  try {
+    const raw = localStorage.getItem(LS_DIARIES);
+    if (!raw) return [SAMPLE_DIARY];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [SAMPLE_DIARY];
+  } catch { return [SAMPLE_DIARY]; }
+}
+function saveDiaries() {
+  localStorage.setItem(LS_DIARIES, JSON.stringify(diaries));
+}
+
+function applyThemeAndFont() {
+  if (cfg.theme && cfg.theme !== 'default') {
+    document.documentElement.setAttribute('data-theme', cfg.theme);
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+  document.documentElement.style.setProperty('--font-copy', 'var(--sans)');
+}
+function updateKeyIndicator() {
+  const dot = document.getElementById('keyDot');
+  const badge = document.getElementById('apiBadge');
+  if (cfg.apiKey && cfg.apiKey.startsWith('AIza')) {
+    dot.classList.add('ok');
+    badge.textContent = 'Gemini 연결됨';
+    badge.style.color = 'var(--accent-text)';
+  } else {
+    dot.classList.remove('ok');
+    badge.textContent = '⚙️ 설정에서 Gemini 키 입력';
+    badge.style.color = 'var(--muted)';
+  }
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.hidden = true; }, 2400);
+}
+
+// Navigation
+function switchTab(tab) {
+  activeTab = tab;
+  stopSpeak();
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('viewWrite').hidden = tab !== 'write';
+  document.getElementById('viewList').hidden = tab !== 'list';
+  document.getElementById('viewDetail').hidden = true;
+  document.getElementById('viewVoca').hidden = tab !== 'voca';
+  if (tab === 'list') renderList();
+  if (tab === 'voca') renderVocaTab();
+}
+document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+// Date init
+const todayStr = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+document.getElementById('writeDate').value = todayStr;
+
+// Speech Synthesis (TTS)
+function speakText(text, rate = cfg.rate, onStart, onEnd) {
+  if (!('speechSynthesis' in window)) {
+    showToast('이 브라우저는 음성 읽기를 지원하지 않아요.');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'en-US';
+  utt.rate = rate || 1.0;
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = voices.find(v => v.lang.startsWith('en-US') && (v.name.includes('Samantha') || v.name.includes('Google') || v.name.includes('Siri')))
+    || voices.find(v => v.lang.startsWith('en'));
+  if (preferred) utt.voice = preferred;
+  if (onStart) utt.onstart = onStart;
+  if (onEnd) utt.onend = onEnd;
+  utt.onerror = () => { if (onEnd) onEnd(); };
+  window.speechSynthesis.speak(utt);
+}
+
+let speakingQueueIdx = -1;
+function speakDiarySequential(pairs) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  speakingQueueIdx = 0;
+  const spans = document.querySelectorAll('#detCopyPaper .sent-span');
+  const stopBtn = document.getElementById('btnSpeakStop');
+  const playBtn = document.getElementById('btnSpeakAll');
+  stopBtn.hidden = false;
+  playBtn.textContent = '🔊 읽는 중...';
+
+  function next() {
+    spans.forEach(s => s.classList.remove('speaking'));
+    if (speakingQueueIdx < 0 || speakingQueueIdx >= pairs.length) {
+      stopSpeak();
+      return;
+    }
+    if (spans[speakingQueueIdx]) spans[speakingQueueIdx].classList.add('speaking');
+    const idx = speakingQueueIdx;
+    speakText(pairs[idx].en, cfg.rate, null, () => {
+      if (speakingQueueIdx === idx) {
+        speakingQueueIdx++;
+        next();
+      }
+    });
+  }
+  next();
+}
+function stopSpeak() {
+  speakingQueueIdx = -1;
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  document.querySelectorAll('#detCopyPaper .sent-span').forEach(s => s.classList.remove('speaking'));
+  const stopBtn = document.getElementById('btnSpeakStop');
+  const playBtn = document.getElementById('btnSpeakAll');
+  if (stopBtn) stopBtn.hidden = true;
+  if (playBtn) playBtn.textContent = '▶ 전체 듣기';
+}
+
+// Gemini Conversion
+async function convertWithGemini(rawText) {
+  if (!cfg.apiKey) {
+    openSettings();
+    showToast('먼저 설정에서 Gemini API 키를 입력해 주세요.');
+    return null;
+  }
+  const prompt = `너는 한국어 일기를 다듬어 자연스러운 영어 필사 일기로 바꿔 주는 영어 에디터야.
+사용자의 거친 한국어 일기를 바탕으로 아래 JSON 형식만 정확히 반환해줘.
+
+규칙:
+1. title: 일기를 한눈에 보여주는 짧은 한국어 제목 (15자 내외)
+2. polished_ko: 오탈자·비문·구어체(ㅋㅋ, ㅎ 등)를 빼고 차분하고 자연스러운 한국어 일기 문장으로 다듬기.
+3. english_full: 공책에 손글씨로 필사하기 좋은 자연스럽고 세련된 영어 일기 본문 (3~6문장).
+4. pairs: 문장별 1:1 한영 대조 배열 [{"ko":"다듬어진 한국어 문장","en":"대응되는 영어 문장"}, ...]. english_full의 문장들을 빠짐없이 순서대로 나눠서 매칭.
+5. vocabulary: 이 일기에서 꼭 익히면 좋은 핵심 영단어/숙어 3~5개 (싸다보카 스타일).
+   - word: 단어 또는 숙어 원형
+   - ipa: 발음기호 (예: /ˈɔːlmoʊst/)
+   - meaning: 깔끔한 한국어 뜻
+   - nuance: 왜 이 단어를 쓰는지 뉘앙스·활용 팁 (1~2문장)
+   - synonyms: 유의어 배열 2~3개
+   - example: 본문에서 사용된 문장
+
+[일기 원문]
+${rawText}`;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(cfg.apiKey.trim())}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: 'application/json' }
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err?.error?.message || `API 오류 (${res.status})`);
+  }
+  const data = await res.json();
+  const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!txt) throw new Error('응답을 해석하지 못했어요.');
+  return JSON.parse(txt);
+}
+
+document.getElementById('btnConvert').addEventListener('click', async () => {
+  const raw = document.getElementById('writeRaw').value.trim();
+  if (!raw) { showToast('오늘 일기를 먼저 적어 주세요.'); return; }
+  const btn = document.getElementById('btnConvert');
+  const box = document.getElementById('convertLoading');
+  btn.disabled = true;
+  box.hidden = false;
+  try {
+    const out = await convertWithGemini(raw);
+    if (!out) return;
+    const date = document.getElementById('writeDate').value || todayStr;
+    const customTitle = document.getElementById('writeTitle').value.trim();
+    previewDraft = {
+      id: 'd-' + Date.now(),
+      date,
+      title: customTitle || out.title || `${date} 영어 필사 일기`,
+      raw_ko: raw,
+      polished_ko: out.polished_ko || raw,
+      english_full: out.english_full || '',
+      pairs: Array.isArray(out.pairs) ? out.pairs : [],
+      vocabulary: (Array.isArray(out.vocabulary) ? out.vocabulary : []).map((v, i) => ({
+        id: `v-${Date.now()}-${i}`,
+        word: v.word || '',
+        ipa: v.ipa || '',
+        meaning: v.meaning || '',
+        nuance: v.nuance || '',
+        synonyms: Array.isArray(v.synonyms) ? v.synonyms : [],
+        example: v.example || '',
+        memorized: false
+      })),
+      transcribed: false,
+      createdAt: Date.now()
+    };
+    renderPreview(previewDraft);
+  } catch (e) {
+    showToast('변환 실패: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    box.hidden = true;
+  }
+});
+
+function renderPreview(d) {
+  document.getElementById('prevEn').value = d.english_full;
+  document.getElementById('prevVocaCnt').textContent = d.vocabulary.length;
+  const wrap = document.getElementById('prevPairs');
+  wrap.innerHTML = '';
+  d.pairs.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'pair-card';
+    el.innerHTML = `<div class="pair-en-row"><p class="pair-en"></p><button class="pair-play" type="button">🔊</button></div><p class="pair-ko"></p>`;
+    el.querySelector('.pair-en').textContent = p.en;
+    el.querySelector('.pair-ko').textContent = p.ko;
+    el.querySelector('.pair-play').addEventListener('click', () => speakText(p.en));
+    wrap.appendChild(el);
+  });
+  document.getElementById('previewArea').hidden = false;
+  document.getElementById('previewArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+document.getElementById('btnPreviewSpeak').addEventListener('click', () => {
+  speakText(document.getElementById('prevEn').value);
+});
+document.getElementById('btnDiscardPreview').addEventListener('click', () => {
+  previewDraft = null;
+  document.getElementById('previewArea').hidden = true;
+});
+document.getElementById('btnSaveDiary').addEventListener('click', () => {
+  if (!previewDraft) return;
+  previewDraft.english_full = document.getElementById('prevEn').value.trim();
+  diaries.unshift(previewDraft);
+  saveDiaries();
+  const savedId = previewDraft.id;
+  previewDraft = null;
+  document.getElementById('writeRaw').value = '';
+  document.getElementById('writeTitle').value = '';
+  document.getElementById('previewArea').hidden = true;
+  showToast('일기장에 저장했어요!');
+  openDetail(savedId);
+});
+
+// List View
+function formatDateLabel(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const w = ['일', '월', '화', '수', '목', '금', '토'][dt.getDay()];
+  return `${y}. ${String(m).padStart(2,'0')}. ${String(d).padStart(2,'0')} (${w})`;
+}
+
+document.querySelectorAll('#listFilter button').forEach(b => {
+  b.addEventListener('click', () => {
+    listFilter = b.dataset.filter;
+    document.querySelectorAll('#listFilter button').forEach(x => x.classList.toggle('active', x === b));
+    renderList();
+  });
+});
+
+function renderList() {
+  const wrap = document.getElementById('diaryList');
+  const filtered = diaries.filter(d => {
+    if (listFilter === 'done') return d.transcribed;
+    if (listFilter === 'todo') return !d.transcribed;
+    return true;
+  }).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+
+  document.getElementById('listCount').textContent = `총 ${filtered.length}편`;
+  if (!filtered.length) {
+    wrap.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:34px 16px;">아직 해당하는 일기가 없어요.</div>`;
+    return;
+  }
+  wrap.innerHTML = '';
+  filtered.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'diary-item';
+    el.innerHTML = `
+      <div class="diary-item-top">
+        <div class="diary-item-meta">
+          <span class="date-pill">${formatDateLabel(d.date)}</span>
+          <span class="status-pill ${d.transcribed ? 'done' : 'todo'}">${d.transcribed ? '✍️ 필사 완료' : '필사 전'}</span>
+        </div>
+        <span class="voca-count-pill">단어 ${d.vocabulary?.length || 0}개</span>
+      </div>
+      <p class="diary-item-en"></p>
+      <p class="diary-item-ko"></p>`;
+    el.querySelector('.diary-item-en').textContent = d.english_full;
+    el.querySelector('.diary-item-ko').textContent = d.title || d.polished_ko;
+    el.addEventListener('click', () => openDetail(d.id));
+    wrap.appendChild(el);
+  });
+}
+
+// Detail View
+function openDetail(id) {
+  const d = diaries.find(x => x.id === id);
+  if (!d) return;
+  currentDetailId = id;
+  stopSpeak();
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'list'));
+  document.getElementById('viewWrite').hidden = true;
+  document.getElementById('viewList').hidden = true;
+  document.getElementById('viewVoca').hidden = true;
+  document.getElementById('viewDetail').hidden = false;
+
+  document.getElementById('detDate').textContent = formatDateLabel(d.date);
+  document.getElementById('detTitle').textContent = d.title || '영어 필사 일기';
+  const st = document.getElementById('detStatus');
+  st.className = 'status-pill ' + (d.transcribed ? 'done' : 'todo');
+  st.textContent = d.transcribed ? '✍️ 필사 완료' : '필사 전';
+
+  const tBtn = document.getElementById('btnToggleTranscribed');
+  tBtn.className = 'btn btn-sm ' + (d.transcribed ? 'btn-soft' : 'btn-primary');
+  tBtn.textContent = d.transcribed ? '✓ 필사 완료됨' : '✍️ 필사 완료 체크';
+
+  // Copy Paper (sentence spans for live highlighting during speech)
+  const paper = document.getElementById('detCopyPaper');
+  paper.innerHTML = '';
+  if (d.pairs && d.pairs.length) {
+    d.pairs.forEach((p, idx) => {
+      const sp = document.createElement('span');
+      sp.className = 'sent-span';
+      sp.textContent = p.en + (idx < d.pairs.length - 1 ? ' ' : '');
+      paper.appendChild(sp);
+    });
+  } else {
+    paper.textContent = d.english_full;
+  }
+
+  // Pairs
+  const pairsEl = document.getElementById('detPairs');
+  pairsEl.innerHTML = '';
+  (d.pairs || []).forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'pair-card';
+    card.innerHTML = `<div class="pair-en-row"><p class="pair-en"></p><button class="pair-play" type="button" title="문장 듣기">🔊</button></div><p class="pair-ko"></p>`;
+    card.querySelector('.pair-en').textContent = p.en;
+    card.querySelector('.pair-ko').textContent = p.ko;
+    card.querySelector('.pair-play').addEventListener('click', () => {
+      stopSpeak();
+      speakText(p.en);
+    });
+    pairsEl.appendChild(card);
+  });
+
+  // Vocabulary
+  renderDetailVoca(d);
+
+  // Raw
+  document.getElementById('detRaw').textContent = d.raw_ko || '';
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function renderDetailVoca(d) {
+  const wrap = document.getElementById('detVoca');
+  wrap.innerHTML = '';
+  (d.vocabulary || []).forEach(v => wrap.appendChild(createVocaCard(v, d.id)));
+}
+
+function createVocaCard(v, diaryId) {
+  const el = document.createElement('div');
+  el.className = 'voca-card' + (v.memorized ? ' memorized' : '');
+  const synsHtml = (v.synonyms || []).map(s => `<span class="syn-chip">${escapeHtml(s)}</span>`).join('');
+  el.innerHTML = `
+    <div class="voca-top">
+      <div class="voca-word-wrap">
+        <span class="voca-word"></span>
+        <span class="voca-ipa"></span>
+      </div>
+      <div class="voca-btns">
+        <button type="button" class="btn btn-ghost btn-sm" data-act="speak">🔊</button>
+        <button type="button" class="btn btn-sm ${v.memorized ? 'btn-soft' : 'btn-ghost'}" data-act="mem">${v.memorized ? '✓ 외움' : '외웠어요'}</button>
+      </div>
+    </div>
+    <p class="voca-meaning ${blindMode ? 'blind' : ''}"></p>
+    <p class="voca-nuance"></p>
+    <div class="voca-syns">${synsHtml}</div>
+    <p class="voca-ex"></p>`;
+  el.querySelector('.voca-word').textContent = v.word;
+  el.querySelector('.voca-ipa').textContent = v.ipa || '';
+  const mEl = el.querySelector('.voca-meaning');
+  mEl.textContent = v.meaning;
+  mEl.addEventListener('click', () => mEl.classList.toggle('blind'));
+  el.querySelector('.voca-nuance').textContent = v.nuance || '';
+  el.querySelector('.voca-ex').textContent = v.example ? `"${v.example}"` : '';
+  el.querySelector('[data-act="speak"]').addEventListener('click', () => speakText(v.word));
+  el.querySelector('[data-act="mem"]').addEventListener('click', () => {
+    v.memorized = !v.memorized;
+    saveDiaries();
+    if (diaryId && activeTab !== 'voca') {
+      const d = diaries.find(x => x.id === diaryId);
+      if (d) renderDetailVoca(d);
+    } else {
+      renderVocaTab();
+    }
+  });
+  return el;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+document.getElementById('btnBackList').addEventListener('click', () => switchTab('list'));
+document.getElementById('btnToggleTranscribed').addEventListener('click', () => {
+  const d = diaries.find(x => x.id === currentDetailId);
+  if (!d) return;
+  d.transcribed = !d.transcribed;
+  saveDiaries();
+  openDetail(d.id);
+  showToast(d.transcribed ? '필사 완료로 기록했어요! ✍️' : '필사 전으로 바꿨어요.');
+});
+document.getElementById('btnDeleteDiary').addEventListener('click', () => {
+  if (!currentDetailId) return;
+  if (!confirm('이 일기를 삭제할까요?')) return;
+  diaries = diaries.filter(x => x.id !== currentDetailId);
+  saveDiaries();
+  switchTab('list');
+  showToast('삭제했어요.');
+});
+document.getElementById('btnCopyEn').addEventListener('click', async () => {
+  const d = diaries.find(x => x.id === currentDetailId);
+  if (!d) return;
+  try {
+    await navigator.clipboard.writeText(d.english_full);
+    showToast('영어 본문을 복사했어요!');
+  } catch { showToast('복사에 실패했어요.'); }
+});
+document.getElementById('btnSpeakAll').addEventListener('click', () => {
+  const d = diaries.find(x => x.id === currentDetailId);
+  if (!d) return;
+  if (d.pairs && d.pairs.length) speakDiarySequential(d.pairs);
+  else speakText(d.english_full);
+});
+document.getElementById('btnSpeakStop').addEventListener('click', stopSpeak);
+document.querySelectorAll('#speedChips .speed-chip').forEach(b => {
+  b.addEventListener('click', () => {
+    cfg.rate = parseFloat(b.dataset.rate);
+    saveCfg();
+    document.querySelectorAll('#speedChips .speed-chip').forEach(x => x.classList.toggle('active', x === b));
+  });
+});
+document.getElementById('btnBlindToggle').addEventListener('click', () => {
+  blindMode = !blindMode;
+  document.getElementById('btnBlindToggle').textContent = blindMode ? '👀 뜻 보기' : '🙈 뜻 가리기';
+  const d = diaries.find(x => x.id === currentDetailId);
+  if (d) renderDetailVoca(d);
+});
+
+// Voca Tab (List + SsadaVoca Flashcard Quiz)
+document.querySelectorAll('#vocaMode button').forEach(b => {
+  b.addEventListener('click', () => {
+    vocaMode = b.dataset.mode;
+    document.querySelectorAll('#vocaMode button').forEach(x => x.classList.toggle('active', x === b));
+    renderVocaTab();
+  });
+});
+document.querySelectorAll('#vocaFilter button').forEach(b => {
+  b.addEventListener('click', () => {
+    vocaFilter = b.dataset.vf;
+    document.querySelectorAll('#vocaFilter button').forEach(x => x.classList.toggle('active', x === b));
+    renderVocaTab();
+  });
+});
+
+function getAllVocab() {
+  const list = [];
+  diaries.forEach(d => (d.vocabulary || []).forEach(v => list.push({ v, date: d.date })));
+  return vocaFilter === 'todo' ? list.filter(x => !x.v.memorized) : list;
+}
+
+function renderVocaTab() {
+  const listEl = document.getElementById('vocaListArea');
+  const quizEl = document.getElementById('vocaQuizArea');
+  const items = getAllVocab();
+
+  if (vocaMode === 'list') {
+    listEl.hidden = false;
+    quizEl.hidden = true;
+    listEl.innerHTML = '';
+    if (!items.length) {
+      listEl.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:32px 16px;">${vocaFilter === 'todo' ? '복습할 단어를 모두 외웠어요! 🎉' : '저장된 단어가 아직 없어요.'}</div>`;
+      return;
+    }
+    items.forEach(x => listEl.appendChild(createVocaCard(x.v, null)));
+  } else {
+    listEl.hidden = true;
+    quizEl.hidden = false;
+    quizDeck = items.map(x => x.v);
+    if (!quizDeck.length) {
+      quizEl.innerHTML = `<div class="quiz-box"><p style="color:var(--muted);margin:0;">퀴즈 풀 단어가 없어요! 전체로 바꿔서 복습해 보세요.</p></div>`;
+      return;
+    }
+    if (quizIdx >= quizDeck.length) quizIdx = 0;
+    renderQuizCard();
+  }
+}
+
+function renderQuizCard() {
+  const quizEl = document.getElementById('vocaQuizArea');
+  const v = quizDeck[quizIdx];
+  if (!v) return;
+  quizEl.innerHTML = `
+    <div class="quiz-box">
+      <div class="quiz-progress">${quizIdx + 1} / ${quizDeck.length}</div>
+      <h2 class="quiz-word">${escapeHtml(v.word)}</h2>
+      <p class="quiz-ipa">${escapeHtml(v.ipa || '')}</p>
+      <div style="display:flex;justify-content:center;gap:8px;">
+        <button type="button" class="btn btn-soft btn-sm" id="qSpeak">🔊 발음 듣기</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="qFlip">${quizFlipped ? '뜻 숨기기' : '👀 뜻 확인하기'}</button>
+      </div>
+      <div class="quiz-reveal" ${quizFlipped ? '' : 'hidden'}>
+        <p class="voca-meaning" style="margin-bottom:6px;">${escapeHtml(v.meaning)}</p>
+        <p class="voca-nuance">${escapeHtml(v.nuance || '')}</p>
+        <p class="voca-ex" style="margin-top:6px;">"${escapeHtml(v.example || '')}"</p>
+      </div>
+      <div class="quiz-actions">
+        <button type="button" class="btn btn-ghost" id="qAgain">😅 헷갈려요</button>
+        <button type="button" class="btn btn-primary" id="qDone">✅ 외웠어요!</button>
+      </div>
+    </div>`;
+  document.getElementById('qSpeak').addEventListener('click', () => speakText(v.word));
+  document.getElementById('qFlip').addEventListener('click', () => { quizFlipped = !quizFlipped; renderQuizCard(); });
+  document.getElementById('qAgain').addEventListener('click', () => {
+    quizFlipped = false;
+    quizIdx = (quizIdx + 1) % quizDeck.length;
+    renderQuizCard();
+  });
+  document.getElementById('qDone').addEventListener('click', () => {
+    v.memorized = true;
+    saveDiaries();
+    quizFlipped = false;
+    renderVocaTab();
+    showToast('외움 처리했어요!');
+  });
+}
+
+// Settings Modal
+function openSettings() {
+  document.getElementById('cfgApiKey').value = cfg.apiKey || '';
+  document.getElementById('cfgKeyMsg').textContent = '';
+  document.querySelectorAll('#themeGrid .theme-opt').forEach(b => b.classList.toggle('active', b.dataset.theme === cfg.theme));
+  document.getElementById('settingsModal').hidden = false;
+}
+document.getElementById('btnSettings').addEventListener('click', openSettings);
+document.getElementById('btnCloseSettings').addEventListener('click', () => { document.getElementById('settingsModal').hidden = true; });
+document.querySelectorAll('#themeGrid .theme-opt').forEach(b => {
+  b.addEventListener('click', () => {
+    cfg.theme = b.dataset.theme;
+    document.querySelectorAll('#themeGrid .theme-opt').forEach(x => x.classList.toggle('active', x === b));
+    applyThemeAndFont();
+  });
+});
+document.getElementById('btnTestKey').addEventListener('click', async () => {
+  const k = document.getElementById('cfgApiKey').value.trim();
+  const msg = document.getElementById('cfgKeyMsg');
+  if (!k) { msg.textContent = '키를 입력해 주세요.'; return; }
+  msg.textContent = '연결 확인 중...';
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`);
+    if (r.ok) {
+      msg.textContent = '✓ 정상 연결 확인됐어요!';
+      msg.style.color = 'var(--accent-text)';
+    } else {
+      msg.textContent = '연결에 실패했어요. 키를 다시 확인해 주세요.';
+      msg.style.color = '#B84A39';
+    }
+  } catch {
+    msg.textContent = '네트워크 오류가 발생했어요.';
+  }
+});
+document.getElementById('btnSaveSettings').addEventListener('click', () => {
+  cfg.apiKey = document.getElementById('cfgApiKey').value.trim();
+  saveCfg();
+  document.getElementById('settingsModal').hidden = true;
+  showToast('설정을 저장했어요.');
+});
+document.getElementById('btnExport').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(diaries, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `english-diary-backup-${todayStr}.json`;
+  a.click();
+});
+document.getElementById('btnImport').addEventListener('click', () => document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const arr = JSON.parse(await file.text());
+    if (Array.isArray(arr)) {
+      diaries = arr;
+      saveDiaries();
+      showToast('백업을 불러왔어요!');
+      document.getElementById('settingsModal').hidden = true;
+      switchTab('list');
+    }
+  } catch { showToast('올바른 JSON 파일이 아니에요.'); }
+});
+
+// Init
+applyThemeAndFont();
+updateKeyIndicator();
+</script>
+</body>
+</html>
