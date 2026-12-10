@@ -363,6 +363,59 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
   content:"↳";position:absolute;left:0;top:0;font-size:11px;line-height:1.9;color:var(--muted);
 }
 
+/* Grammar View (문법 살펴보기) */
+.grammar-select{
+  width:100%;height:42px;border:1px solid var(--field-line);border-radius:11px;
+  background:var(--field-bg);padding:0 11px;font-size:13.5px;font-weight:700;color:var(--ink);
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A29C8E' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;background-size:14px 14px;
+  text-overflow:ellipsis;white-space:nowrap;overflow:hidden;
+}
+.grammar-select:focus{outline:none;border-color:var(--field-focus);box-shadow:0 0 0 3px var(--field-ring)}
+.grammar-diary-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}
+.grammar-diary-title{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.35}
+.grammar-hint{margin:9px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+.grammar-analyze-box{
+  display:flex;flex-direction:column;gap:9px;
+}
+.grammar-analyze-box p{margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+.grammar-list{display:flex;flex-direction:column;gap:10px}
+.grammar-card{
+  border:1px solid var(--line);background:var(--paper);
+  border-radius:13px;padding:12px 14px;
+}
+.grammar-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.grammar-no{
+  font-size:11px;font-weight:800;color:var(--accent-text);
+  background:var(--olive-wash);border:1px solid var(--olive-soft);
+  border-radius:999px;padding:2px 9px;
+}
+.grammar-box{
+  margin-top:10px;padding:10px 11px;border-radius:10px;
+  background:var(--review-bg);border:1px solid var(--review-edge);
+}
+.grammar-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.grammar-tag{
+  font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;
+  background:var(--paper);border:1px solid var(--review-edge);color:var(--review-ink);
+}
+.grammar-summary{margin:0;font-size:12.5px;line-height:1.6;color:var(--review-ink);letter-spacing:-.01em}
+.grammar-changes{
+  margin:9px 0 0;padding:9px 0 0;border-top:1px dashed var(--review-edge);
+  display:flex;flex-direction:column;gap:6px;list-style:none;
+}
+.grammar-change{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;font-size:12px;line-height:1.5;min-width:0}
+.gc-base{font-weight:700;color:var(--ink-2)}
+.gc-arrow{color:var(--muted);font-size:10px}
+.gc-form{font-weight:800;color:var(--accent-text);font-family:var(--font-copy);word-break:break-word}
+.gc-reason{color:var(--ink-2);letter-spacing:-.01em}
+.grammar-missing{margin:10px 0 0;font-size:11.5px;color:var(--muted);font-weight:700}
+.grammar-empty{
+  text-align:center;color:var(--muted);padding:32px 16px;font-size:13px;
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);
+}
+
 /* Vocabulary Cards (싸다보카 스타일) */
 .voca-list{display:flex;flex-direction:column;gap:10px}
 .voca-card{
@@ -416,7 +469,7 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
 }
 .tabbar-inner{
   max-width:680px;height:62px;margin:0 auto;
-  display:grid;grid-template-columns:repeat(3,1fr);
+  display:grid;grid-template-columns:repeat(4,1fr);
 }
 .tab-btn{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
@@ -591,7 +644,10 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
     <div class="card">
       <div class="card-head">
         <h3 class="card-title">📖 한영 대조</h3>
-        <span class="card-sub">🔊 누르면 문장별 재생</span>
+        <div class="card-head-actions">
+          <span class="card-sub">🔊 문장별 재생</span>
+          <button class="btn btn-soft btn-sm" id="btnOpenGrammar" type="button">📐 문법 보기</button>
+        </div>
       </div>
       <div class="pair-list" id="detPairs"></div>
     </div>
@@ -633,6 +689,29 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
     <div id="vocaListArea" class="voca-list"></div>
     <div id="vocaQuizArea" hidden></div>
   </section>
+
+  <!-- 5. 문법 살펴보기 -->
+  <section class="view" id="viewGrammar" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">📐 문법 살펴보기</h2>
+        <span class="card-sub" id="grammarCount"></span>
+      </div>
+      <select class="grammar-select" id="grammarDiarySelect" aria-label="문법을 볼 일기 선택"></select>
+      <div class="grammar-diary-meta">
+        <span class="date-pill" id="grammarDate"></span>
+        <h3 class="grammar-diary-title" id="grammarTitle"></h3>
+      </div>
+      <p class="grammar-hint">문장마다 쓰인 문법 구조와, 그 문법 때문에 단어가 어떻게 바뀌었는지 한눈에 볼 수 있어요.</p>
+    </div>
+    <div class="card" id="grammarAnalyzeCard" hidden>
+      <div class="grammar-analyze-box">
+        <p id="grammarAnalyzeText">이 일기는 아직 문법 분석이 없어요. 아래 버튼을 누르면 문장을 한 번에 분석해 저장하고, 기기간 동기화에도 바로 반영돼요.</p>
+        <button class="btn btn-primary btn-full" id="btnAnalyzeGrammar" type="button">✨ 이 일기 문법 분석하기</button>
+      </div>
+    </div>
+    <div class="grammar-list" id="grammarList"></div>
+  </section>
 </main>
 
 <nav class="tabbar">
@@ -648,6 +727,10 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
     <button type="button" class="tab-btn" data-tab="voca">
       <span class="tab-ico">💡</span>
       <span>단어장</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="grammar">
+      <span class="tab-ico">📐</span>
+      <span>문법</span>
     </button>
   </div>
 </nav>
@@ -776,10 +859,55 @@ const SAMPLE_DIARY = {
   polished_ko: '오늘 정말 피곤한 하루였다. 아침부터 비가 내려 챙겨 나간 우산을 하마터면 버스에 두고 내릴 뻔했다. 다행히 점심으로 따뜻한 라멘 한 그릇을 먹고 기운을 차릴 수 있었다. 퇴근 후 집에 돌아와 반려식물들에 물을 주고 쉬는 중인데, 내일은 하늘이 맑았으면 좋겠다.',
   english_full: "Today was completely exhausting. I brought an umbrella because of the morning rain and nearly left it behind on the bus. Fortunately, a warm bowl of ramen at lunch helped me pull through. Now I'm unwinding at home after watering my plants, hoping for clear skies tomorrow.",
   pairs: [
-    { ko: '오늘 정말 피곤한 하루였다.', en: 'Today was completely exhausting.' },
-    { ko: '아침부터 비가 내려 챙겨 나간 우산을 하마터면 버스에 두고 내릴 뻔했다.', en: 'I brought an umbrella because of the morning rain and nearly left it behind on the bus.' },
-    { ko: '다행히 점심으로 따뜻한 라멘 한 그릇을 먹고 기운을 차릴 수 있었다.', en: 'Fortunately, a warm bowl of ramen at lunch helped me pull through.' },
-    { ko: '퇴근 후 집에 돌아와 반려식물들에 물을 주고 쉬는 중인데, 내일은 하늘이 맑았으면 좋겠다.', en: "Now I'm unwinding at home after watering my plants, hoping for clear skies tomorrow." }
+    {
+      ko: '오늘 정말 피곤한 하루였다.',
+      en: 'Today was completely exhausting.',
+      grammar: {
+        pattern: ['2형식 (주어 + be동사 + 주격보어)', '부사 강조'],
+        summary: 'be동사 was 뒤에 형용사 exhausting이 와서 주어 Today의 상태를 설명하는 2형식 문장이에요. 부사 completely가 형용사를 강하게 꾸며 줍니다.',
+        word_changes: [
+          { base: 'exhaust', form: 'exhausting', reason: "'지치게 만드는' 쪽이면 현재분사(-ing), '지친' 느낌을 받는 쪽이면 과거분사(-ed). 여기서는 하루가 나를 지치게 했으므로 -ing" },
+          { base: 'complete', form: 'completely', reason: '형용사 exhausting을 꾸미려고 부사형(-ly)으로 바뀜' }
+        ]
+      }
+    },
+    {
+      ko: '아침부터 비가 내려 챙겨 나간 우산을 하마터면 버스에 두고 내릴 뻔했다.',
+      en: 'I brought an umbrella because of the morning rain and nearly left it behind on the bus.',
+      grammar: {
+        pattern: ['단순과거', 'because of + 명사', 'nearly와 구동사'],
+        summary: '과거에 있었던 일이라 brought·left를 과거형으로 썼어요. 접속사 because 대신 because of + 명사구(the morning rain)로 이유를 붙였고, nearly가 \'하마터면\'의 뜻을 더합니다.',
+        word_changes: [
+          { base: 'bring', form: 'brought', reason: '불규칙 동사의 과거형' },
+          { base: 'leave', form: 'left', reason: '불규칙 동사의 과거형 (leave behind: 두고 내리다)' }
+        ]
+      }
+    },
+    {
+      ko: '다행히 점심으로 따뜻한 라멘 한 그릇을 먹고 기운을 차릴 수 있었다.',
+      en: 'Fortunately, a warm bowl of ramen at lunch helped me pull through.',
+      grammar: {
+        pattern: ['help + 목적어 + 동사원형', '단순과거'],
+        summary: "help는 'help + 목적어 + (to) 동사원형' 구조로 '~가 ~하도록 돕다'를 만듭니다. 과거 이야기라 helped로 썼고, pull through는 '힘든 상황을 버텨내다'라는 구동사예요.",
+        word_changes: [
+          { base: 'help', form: 'helped', reason: '과거 시제 규칙 변화 (-ed)' },
+          { base: 'pull through', form: 'pull', reason: 'help 뒤 목적격보어는 to 없이 동사원형' }
+        ]
+      }
+    },
+    {
+      ko: '퇴근 후 집에 돌아와 반려식물들에 물을 주고 쉬는 중인데, 내일은 하늘이 맑았으면 좋겠다.',
+      en: "Now I'm unwinding at home after watering my plants, hoping for clear skies tomorrow.",
+      grammar: {
+        pattern: ['현재진행형', '전치사 + 동명사', '분사구문'],
+        summary: "be + -ing로 지금 하고 있는 일을 나타내고, 전치사 after 뒤에는 동명사 watering이 옵니다. 끝의 hoping은 주어 I와 같은 주어가 이어서 하는 동작을 '~하면서'로 잇는 분사구문이에요.",
+        word_changes: [
+          { base: 'water', form: 'watering', reason: '전치사 after 뒤에는 동명사(-ing) 형태' },
+          { base: 'hope', form: 'hoping', reason: '분사구문(-ing). 묵음 e를 빼고 -ing' },
+          { base: 'sky', form: 'skies', reason: '자음 + y로 끝나는 명사의 복수형은 y를 ies로' }
+        ]
+      }
+    }
   ],
   vocabulary: [
     {
@@ -826,6 +954,8 @@ let blindMode = false;
 let quizIdx = 0;
 let quizFlipped = false;
 let quizDeck = [];
+let grammarDiaryId = null;
+let grammarBusy = false;
 
 function loadCfg() {
   try {
@@ -910,8 +1040,10 @@ function switchTab(tab) {
   document.getElementById('viewList').hidden = tab !== 'list';
   document.getElementById('viewDetail').hidden = true;
   document.getElementById('viewVoca').hidden = tab !== 'voca';
+  document.getElementById('viewGrammar').hidden = tab !== 'grammar';
   if (tab === 'list') renderList();
   if (tab === 'voca') renderVocaTab();
+  if (tab === 'grammar') renderGrammar();
 }
 document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
@@ -1151,6 +1283,27 @@ function stopSpeak(keepShared, keepToken) {
 }
 
 // Gemini Conversion
+function normalizeGrammar(g) {
+  if (!g || typeof g !== 'object') return null;
+  let pattern = [];
+  if (Array.isArray(g.pattern)) pattern = g.pattern.map(x => String(x || '').trim()).filter(Boolean);
+  else if (typeof g.pattern === 'string') pattern = g.pattern.split(/\s*[·|/]\s*/).map(s => s.trim()).filter(Boolean);
+  const summary = typeof g.summary === 'string' ? g.summary.trim() : '';
+  const word_changes = (Array.isArray(g.word_changes) ? g.word_changes : []).map(w => ({
+    base: String((w && w.base) || '').trim(),
+    form: String((w && w.form) || '').trim(),
+    reason: String((w && w.reason) || '').trim()
+  })).filter(w => w.base || w.form);
+  if (!pattern.length && !summary && !word_changes.length) return null;
+  return { pattern, summary, word_changes };
+}
+function normalizePair(p) {
+  const out = { ko: (p && p.ko) || '', en: (p && p.en) || '' };
+  const g = normalizeGrammar(p && p.grammar);
+  if (g) out.grammar = g;
+  return out;
+}
+
 async function convertWithGemini(rawText) {
   if (!cfg.apiKey) {
     openSettings();
@@ -1164,7 +1317,11 @@ async function convertWithGemini(rawText) {
 1. title: 일기를 한눈에 보여주는 짧은 한국어 제목 (15자 내외)
 2. polished_ko: 오탈자·비문·구어체(ㅋㅋ, ㅎ 등)를 빼고 차분하고 자연스러운 한국어 일기 문장으로 다듬기.
 3. english_full: 공책에 손글씨로 필사하기 좋은 자연스럽고 세련된 영어 일기 본문 (3~6문장).
-4. pairs: 문장별 1:1 한영 대조 배열 [{"ko":"다듬어진 한국어 문장","en":"대응되는 영어 문장"}, ...]. english_full의 문장들을 빠짐없이 순서대로 나눠서 매칭.
+4. pairs: 문장별 1:1 한영 대조 배열 [{"ko":"다듬어진 한국어 문장","en":"대응되는 영어 문장","grammar":{"pattern":"적용된 문법·구문","summary":"문법 구조 설명","word_changes":[{"base":"원형","form":"쓰인 형태","reason":"바뀐 이유"}]}}, ...]. english_full의 문장들을 빠짐없이 순서대로 나눠서 매칭.
+   - grammar는 모든 문장에 빠짐없이 넣기.
+     · pattern: 이 문장에 적용된 문법·구문 이름 1~2개를 ' · '로 연결 (예: "과거 시제 · because of + 명사", "help + 목적어 + 동사원형", "전치사 + 동명사")
+     · summary: 이 문장의 문법 구조를 초보자도 바로 이해하게 한국어 1~2문장으로 설명
+     · word_changes: 이 문법 때문에 형태가 바뀐 단어 1~3개. base는 원형, form은 문장에서 쓰인 형태, reason은 바뀐 규칙·이유를 짧게 (예: go → went (과거 시제 불규칙 변화), feel → feeling (전치사 뒤 동명사), book → books (복수 -s)). 바뀐 단어가 없으면 [].
 5. vocabulary: 이 일기에서 꼭 익히면 좋은 핵심 영단어/숙어 3~5개 (싸다보카 스타일).
    - word: 단어 또는 숙어 원형
    - ipa: 발음기호 (예: /ˈɔːlmoʊst/)
@@ -1213,7 +1370,7 @@ document.getElementById('btnConvert').addEventListener('click', async () => {
       raw_ko: raw,
       polished_ko: out.polished_ko || raw,
       english_full: out.english_full || '',
-      pairs: Array.isArray(out.pairs) ? out.pairs : [],
+      pairs: Array.isArray(out.pairs) ? out.pairs.map(p => normalizePair(p)) : [],
       vocabulary: (Array.isArray(out.vocabulary) ? out.vocabulary : []).map((v, i) => ({
         id: `v-${Date.now()}-${i}`,
         word: v.word || '',
@@ -1383,6 +1540,7 @@ function openDetail(id) {
   document.getElementById('viewWrite').hidden = true;
   document.getElementById('viewList').hidden = true;
   document.getElementById('viewVoca').hidden = true;
+  document.getElementById('viewGrammar').hidden = true;
   document.getElementById('viewDetail').hidden = false;
 
   document.getElementById('detDate').textContent = formatDateLabel(d.date);
@@ -1390,7 +1548,6 @@ function openDetail(id) {
   const st = document.getElementById('detStatus');
   st.className = 'status-pill ' + (d.transcribed ? 'done' : 'todo');
   st.textContent = d.transcribed ? '✍️ 필사 완료' : '필사 전';
-
   const tBtn = document.getElementById('btnToggleTranscribed');
   tBtn.className = 'btn btn-sm ' + (d.transcribed ? 'btn-done-active' : 'btn-primary');
   tBtn.textContent = d.transcribed ? '✓ 필사 완료됨' : '✍️ 필사 완료 체크';
@@ -1740,6 +1897,217 @@ function renderQuizCard() {
   });
 }
 
+// Grammar View (문법 살펴보기)
+function sortedDiariesByDate() {
+  return diaries.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+function renderGrammar() {
+  const list = sortedDiariesByDate();
+  const sel = document.getElementById('grammarDiarySelect');
+  const listEl = document.getElementById('grammarList');
+  const analyzeCard = document.getElementById('grammarAnalyzeCard');
+  const countEl = document.getElementById('grammarCount');
+  const dateEl = document.getElementById('grammarDate');
+  sel.innerHTML = '';
+  sel.disabled = !list.length;
+
+  if (!list.length) {
+    dateEl.hidden = true;
+    document.getElementById('grammarTitle').textContent = '아직 일기가 없어요';
+    analyzeCard.hidden = true;
+    countEl.textContent = '';
+    listEl.innerHTML = `<div class="grammar-empty">새 일기를 저장하면 문장별 문법을 바로 살펴볼 수 있어요.</div>`;
+    return;
+  }
+  if (!grammarDiaryId || !list.some(d => d.id === grammarDiaryId)) grammarDiaryId = list[0].id;
+  list.forEach(d => {
+    const o = document.createElement('option');
+    o.value = d.id;
+    o.textContent = `${formatDateLabel(d.date)} · ${d.title || '영어 필사 일기'}`;
+    sel.appendChild(o);
+  });
+  sel.value = grammarDiaryId;
+
+  const d = list.find(x => x.id === grammarDiaryId) || list[0];
+  dateEl.hidden = false;
+  dateEl.textContent = formatDateLabel(d.date);
+  document.getElementById('grammarTitle').textContent = d.title || '영어 필사 일기';
+
+  const rows = (d.pairs || []).map(p => ({ pair: p, g: normalizeGrammar(p.grammar) }));
+  const analyzed = rows.filter(r => r.g).length;
+  countEl.textContent = rows.length ? `${analyzed}/${rows.length}문장 분석됨` : '';
+
+  const needAnalyze = rows.length > 0 && analyzed < rows.length;
+  analyzeCard.hidden = !needAnalyze;
+  if (needAnalyze) {
+    document.getElementById('grammarAnalyzeText').textContent = analyzed === 0
+      ? '이 일기는 아직 문법 분석이 없어요. 아래 버튼을 누르면 문장을 한 번에 분석해 저장하고, 기기간 동기화에도 바로 반영돼요.'
+      : `${rows.length - analyzed}문장이 아직 분석되지 않았어요. 버튼을 누르면 모든 문장을 한 번에 분석해 저장해요.`;
+    const b = document.getElementById('btnAnalyzeGrammar');
+    b.disabled = grammarBusy;
+    b.textContent = grammarBusy ? '⏳ 문장을 분석하는 중...' : '✨ 이 일기 문법 분석하기';
+  }
+
+  listEl.innerHTML = '';
+  if (!rows.length) {
+    listEl.innerHTML = `<div class="grammar-empty">이 일기에는 아직 문장이 없어요.</div>`;
+    return;
+  }
+
+  rows.forEach(({ pair, g }, idx) => {
+    const card = document.createElement('div');
+    card.className = 'grammar-card';
+
+    const head = document.createElement('div');
+    head.className = 'grammar-card-head';
+    const no = document.createElement('span');
+    no.className = 'grammar-no';
+    no.textContent = `문장 ${idx + 1}`;
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'pair-play';
+    play.title = '문장 듣기';
+    play.textContent = '🔊';
+    play.addEventListener('click', () => { stopSpeak(); speakText(pair.en); });
+    head.append(no, play);
+
+    const enRow = document.createElement('div');
+    enRow.className = 'pair-en-row';
+    const enP = document.createElement('p');
+    enP.className = 'pair-en';
+    enP.textContent = pair.en || '';
+    enRow.appendChild(enP);
+
+    const koP = document.createElement('p');
+    koP.className = 'pair-ko';
+    koP.textContent = pair.ko || '';
+
+    card.append(head, enRow, koP);
+
+    if (g) {
+      const box = document.createElement('div');
+      box.className = 'grammar-box';
+      if (g.pattern.length) {
+        const tags = document.createElement('div');
+        tags.className = 'grammar-tags';
+        g.pattern.forEach(t => {
+          const chip = document.createElement('span');
+          chip.className = 'grammar-tag';
+          chip.textContent = t;
+          tags.appendChild(chip);
+        });
+        box.appendChild(tags);
+      }
+      if (g.summary) {
+        const sum = document.createElement('p');
+        sum.className = 'grammar-summary';
+        sum.textContent = g.summary;
+        box.appendChild(sum);
+      }
+      if (g.word_changes.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'grammar-changes';
+        g.word_changes.forEach(w => {
+          const li = document.createElement('li');
+          li.className = 'grammar-change';
+          const base = document.createElement('span'); base.className = 'gc-base'; base.textContent = w.base || '·';
+          const arrow = document.createElement('span'); arrow.className = 'gc-arrow'; arrow.textContent = '→';
+          const form = document.createElement('span'); form.className = 'gc-form'; form.textContent = w.form || '';
+          li.append(base, arrow, form);
+          if (w.reason) {
+            const why = document.createElement('span'); why.className = 'gc-reason'; why.textContent = '— ' + w.reason;
+            li.appendChild(why);
+          }
+          ul.appendChild(li);
+        });
+        box.appendChild(ul);
+      }
+      card.appendChild(box);
+    } else {
+      const miss = document.createElement('p');
+      miss.className = 'grammar-missing';
+      miss.textContent = '📐 이 문장은 아직 문법 분석이 없어요.';
+      card.appendChild(miss);
+    }
+    listEl.appendChild(card);
+  });
+}
+
+document.getElementById('grammarDiarySelect').addEventListener('change', (e) => {
+  grammarDiaryId = e.target.value;
+  renderGrammar();
+});
+document.getElementById('btnOpenGrammar').addEventListener('click', () => {
+  if (currentDetailId) grammarDiaryId = currentDetailId;
+  switchTab('grammar');
+});
+
+document.getElementById('btnAnalyzeGrammar').addEventListener('click', () => {
+  if (grammarDiaryId) analyzeDiaryGrammar(grammarDiaryId);
+});
+
+async function analyzeDiaryGrammar(id) {
+  const d = diaries.find(x => x.id === id);
+  if (!d || !d.pairs || !d.pairs.length) { showToast('분석할 문장이 없어요.'); return; }
+  if (!cfg.apiKey) {
+    openSettings();
+    showToast('먼저 설정에서 Gemini API 키를 입력해 주세요.');
+    return;
+  }
+  if (grammarBusy) return;
+  grammarBusy = true;
+  renderGrammar();
+  try {
+    const lines = d.pairs.map((p, i) => `${i + 1}. EN: ${p.en}\n   KO: ${p.ko || ''}`).join('\n');
+    const prompt = `너는 한국어 학습자를 위한 영어 문법 코치야. 아래 한영 대조 문장들을 순서대로 분석해서 JSON만 정확히 반환해줘.
+
+형식: {"sentences":[{"pattern":"적용된 문법·구문","summary":"문법 구조 설명","word_changes":[{"base":"원형","form":"쓰인 형태","reason":"바뀐 이유"}]}]}
+
+규칙:
+1. sentences 배열 길이는 입력 문장 수와 같고 순서를 그대로 유지.
+2. pattern: 그 문장에 적용된 문법·구문 이름 1~2개를 ' · '로 연결 (예: "과거 시제 · because of + 명사", "help + 목적어 + 동사원형", "전치사 + 동명사").
+3. summary: 이 문장의 문법 구조(문장 뼈대, 시제, 접속사·관계사절, 조동사, 분사, to부정사·동명사 등)를 초보자도 바로 이해하게 한국어 1~2문장으로 설명.
+4. word_changes: 그 문법 때문에 형태가 바뀐 단어 1~3개. base는 원형, form은 문장에서 쓰인 형태, reason은 바뀐 규칙·이유를 짧게. 바뀐 단어가 없으면 [].
+
+[문장 목록]
+${lines}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(cfg.apiKey.trim())}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.error?.message || `API 오류 (${res.status})`);
+    }
+    const data = await res.json();
+    const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!txt) throw new Error('응답을 해석하지 못했어요.');
+    const out = JSON.parse(txt);
+    const sentences = Array.isArray(out.sentences) ? out.sentences : (Array.isArray(out.pairs) ? out.pairs : []);
+    if (!sentences.length) throw new Error('문법 분석 결과가 비어 있어요.');
+    let filled = 0;
+    d.pairs = d.pairs.map((p, i) => {
+      const src = sentences[i];
+      const g = normalizeGrammar(src && (src.grammar || src));
+      if (!g) return p;
+      filled++;
+      return { ...p, grammar: g };
+    });
+    if (!filled) throw new Error('문법 분석 결과를 해석하지 못했어요.');
+    d.updatedAt = Date.now();
+    saveDiaries();
+    showToast('문법 분석을 저장했어요! 기기간 동기화에도 반영돼요.');
+  } catch (e) {
+    showToast('문법 분석 실패: ' + e.message);
+  } finally {
+    grammarBusy = false;
+    renderGrammar();
+  }
+}
+
 // Settings Modal
 function openSettings() {
   document.getElementById('cfgApiKey').value = cfg.apiKey || '';
@@ -1964,6 +2332,7 @@ function applyRemotePayload(rp) {
   if (changed) {
     if (activeTab === 'list') renderList();
     else if (activeTab === 'voca') renderVocaTab();
+    else if (activeTab === 'grammar') renderGrammar();
     else if (activeTab === 'detail' && currentDetailId) {
       const d = diaries.find(x => x.id === currentDetailId);
       if (d) openDetail(d.id);
