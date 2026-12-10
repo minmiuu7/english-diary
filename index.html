@@ -256,6 +256,7 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
 .level-seg button:hover{color:var(--ink)}
 .level-seg button.active{background:var(--olive);color:var(--on-accent);box-shadow:0 1px 3px rgba(60,52,36,.16)}
 .level-note{margin:7px 0 0;font-size:11px;color:var(--muted);line-height:1.45;letter-spacing:-.01em}
+@media(min-width:600px){.level-seg{max-width:340px}}
 [data-theme="vivid"] .level-seg button{color:#333333}
 [data-theme="vivid"] .level-seg button.active{color:#111111;box-shadow:inset 0 0 0 1.5px #111111}
 
@@ -464,6 +465,18 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
   padding:1px 7px;text-align:center;font-family:var(--font-copy);
 }
 .gm-legend-note{margin:0;font-size:11.5px;line-height:1.6;color:var(--muted)}
+.gm-rg-title{
+  margin:12px 0 7px;padding-top:11px;border-top:1px dashed var(--line);
+  font-size:11.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em;
+}
+.gm-role-guide{display:flex;flex-direction:column;gap:5px}
+.gm-rg-row{
+  display:grid;grid-template-columns:auto 1fr;gap:1px 8px;align-items:baseline;
+  padding:6px 9px;border-radius:9px;background:var(--rc-bg);border:1px solid var(--rc-edge);
+}
+.gm-rg-key{grid-column:1;font-size:11px;font-weight:900;color:var(--rc);letter-spacing:-.01em;white-space:nowrap}
+.gm-rg-ex{grid-column:2;justify-self:end;font-size:10px;font-weight:700;color:var(--rc);opacity:.85;font-family:var(--font-copy);letter-spacing:0;text-align:right}
+.gm-rg-desc{grid-column:1/-1;font-size:10.5px;font-weight:600;color:var(--ink-2);line-height:1.45;letter-spacing:-.01em}
 .gm-form{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 8px}
 .gm-form-num{
   font-size:11px;font-weight:800;letter-spacing:-.01em;padding:2px 9px;border-radius:999px;
@@ -523,12 +536,19 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
   width:100%;font-size:10.5px;font-weight:800;color:var(--review-ink);margin-bottom:1px;
 }
 .gm-rolechip{
-  display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 9px;border-radius:8px;
+  display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;
+  min-height:34px;padding:3px 9px 4px;border-radius:8px;line-height:1.2;
   font-size:11.5px;font-weight:800;letter-spacing:-.02em;
   background:var(--rc-bg);border:1px solid var(--rc-edge);color:var(--rc);
 }
 .gm-rolechip:active{transform:scale(.97)}
 .gm-rolechip i{font-style:normal;font-size:9.5px;opacity:.8;font-weight:900}
+.gm-rolechip-key{white-space:nowrap;font-size:11.5px;font-weight:900}
+.gm-rolechip-sub{white-space:nowrap;font-size:9.5px;font-weight:700;opacity:.78;letter-spacing:-.01em;margin-top:1px}
+.gm-pick-criteria{
+  width:100%;margin:3px 0 0;font-size:10px;font-weight:700;line-height:1.45;
+  color:var(--review-ink);opacity:.85;letter-spacing:-.01em;
+}
 .gm-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
 .gm-prog{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-.01em}
 .gm-prog.done{color:#255C33}
@@ -861,6 +881,9 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
           <li><b>(M)</b><span>시간·장소·부사구처럼 뼈대를 꾸미는 수식어</span></li>
         </ul>
         <p class="gm-legend-note">영어는 단어의 자리가 역할을 정해요. 수식어를 걷어내면 문장이 1~5형식 중 하나로 압축돼요.</p>
+        <p class="gm-rg-title">🔤 성분 이름 한눈에 보기</p>
+        <div class="gm-role-guide" id="gmRoleGuide"></div>
+        <p class="gm-legend-note" style="margin-top:9px;">💡 <b>보어(C)</b>는 없으면 뜻이 덜 끝나고, <b>수식어(M)</b>는 빼도 기본 문장이 돼요.</p>
       </div>
     </details>
     <div class="gm-toolbar" id="grammarViewTools">
@@ -1520,6 +1543,43 @@ const GM_ROLES = {
   M: { label: '수식어', cls: 'm' },
   CONJ: { label: '접속사', cls: 'conj' }
 };
+// 성분을 처음 배우는 사람도 바로 구분할 수 있게 — 칩의 짧은 뜻 + 설계도 카드의 설명·예시
+const GM_ROLE_GUIDE = {
+  S:    { short: '누가·무엇이', desc: '문장의 주인공 (~은/는/이/가)', ex: 'Today, I' },
+  V:    { short: '행동·상태', desc: '주인공이 하는 행동이나 상태 (~하다/~이다)', ex: 'was, brought' },
+  O:    { short: '행동의 대상', desc: '행동이 향하는 대상 (~을/를)', ex: 'an umbrella' },
+  C:    { short: '상태 보충', desc: '주어·목적어가 어떤 상태·모습인지 보충 (없으면 뜻이 덜 끝남)', ex: 'exhausting' },
+  M:    { short: '빼도 되는 꾸밈', desc: '언제·어디서·어떻게를 덧붙임 (빼도 기본 문장은 됨)', ex: 'yesterday, at home' },
+  IO:   { short: '누구에게', desc: '받는 대상 (~에게)', ex: 'us' },
+  DO:   { short: '무엇을 건네', desc: '건네는 대상 (~을/를)', ex: 'a map' },
+  CONJ: { short: '앞뒤 잇기', desc: '두 문장·말을 이어 줌', ex: 'and, but, so' }
+};
+function gmRoleChipName(r) {
+  if (r === 'C') return 'C 보어(SC·OC)';
+  if (r === 'CONJ') return 'CONJ 접속사';
+  return r + ' ' + gmRoleLabel(r);
+}
+function renderRoleGuide() {
+  const wrap = document.getElementById('gmRoleGuide');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  Object.keys(GM_ROLE_GUIDE).forEach(r => {
+    const ginfo = GM_ROLE_GUIDE[r];
+    const row = document.createElement('div');
+    row.className = 'gm-rg-row gm-c-' + (r === 'C' ? 'sc' : gmRoleCls(r));
+    const key = document.createElement('span');
+    key.className = 'gm-rg-key';
+    key.textContent = gmRoleChipName(r);
+    const ex = document.createElement('span');
+    ex.className = 'gm-rg-ex';
+    ex.textContent = '예: ' + ginfo.ex;
+    const desc = document.createElement('span');
+    desc.className = 'gm-rg-desc';
+    desc.textContent = ginfo.desc;
+    row.append(key, ex, desc);
+    wrap.appendChild(row);
+  });
+}
 const GM_ROLE_ALIASES = {
   S: 'S', SUBJ: 'S', SUBJECT: 'S', NP: 'S', 주어: 'S',
   V: 'V', VERB: 'V', 동사: 'V', VP: 'V',
@@ -2542,8 +2602,14 @@ function gmPracticeCard(pair, g, idx, key) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'gm-rolechip gm-c-' + (r === 'C' ? 'sc' : gmRoleCls(r));
-        const name = r === 'C' ? '보어' : gmRoleLabel(r);
-        b.textContent = (r === 'CONJ' ? '접속사' : r + ' ' + name);
+        b.setAttribute('aria-label', gmRoleChipName(r) + ' — ' + ((GM_ROLE_GUIDE[r] && GM_ROLE_GUIDE[r].desc) || ''));
+        const key = document.createElement('span');
+        key.className = 'gm-rolechip-key';
+        key.textContent = gmRoleChipName(r);
+        const sub = document.createElement('span');
+        sub.className = 'gm-rolechip-sub';
+        sub.textContent = (GM_ROLE_GUIDE[r] && GM_ROLE_GUIDE[r].short) || '';
+        b.append(key, sub);
         b.addEventListener('click', () => {
           const want = chunks[s.open].role;
           const at = s.open;
@@ -2562,6 +2628,10 @@ function gmPracticeCard(pair, g, idx, key) {
         });
         pick.appendChild(b);
       });
+      const crit = document.createElement('p');
+      crit.className = 'gm-pick-criteria';
+      crit.textContent = '보어(C)는 없으면 뜻이 덜 끝나고, 수식어(M)는 빼도 문장이 돼요.';
+      pick.appendChild(crit);
       card.appendChild(pick);
     }
 
@@ -3133,6 +3203,7 @@ if (syncOn()) maybeAutoPull(true);
 // Init
 applyThemeAndFont();
 updateKeyIndicator();
+renderRoleGuide();
 </script>
 </body>
 </html>
