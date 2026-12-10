@@ -2420,7 +2420,7 @@ function gmPracticeCard(pair, g, idx, key) {
     });
     card.appendChild(wrap);
 
-    if (!right && !s.revealed) {
+    if (idx === 0 && !right && !s.revealed) {
       const tip = document.createElement('p');
       tip.className = 'gm-tap-tip';
       tip.textContent = '👆 덩어리를 누르면 그 성분을 고를 수 있어요';
@@ -2537,7 +2537,7 @@ function renderGrammar() {
   hideBtn.setAttribute('aria-pressed', grammarHideM ? 'true' : 'false');
   hideBtn.textContent = grammarHideM ? '(M) 수식어 걷어냈어요' : '(M) 수식어 걷어내기';
   hint.textContent = grammarMode === 'practice'
-    ? '문장마다 형식(1~5형식)과 성분을 직접 맞혀 보세요. 막히면 💡 정답 보기로 확인하면 돼요.'
+    ? '문장마다 형식(1~5형식)과 성분을 직접 맞혀 보세요. 덩어리를 누르면 성분을 고를 수 있어요.'
     : '문장마다 주어·동사·목적어 같은 성분을 색으로 구분했어요. (M) 수식어 걷어내기를 켜면 핵심 뼈대만 남아요.';
 
   if (!list.length) {
