@@ -517,6 +517,7 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
 .gm-prog{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-.01em}
 .gm-prog.done{color:#255C33}
 .gm-solved{display:flex;align-items:center;gap:6px;margin:9px 0 0;font-size:11.5px;font-weight:800;color:#255C33}
+.gm-tap-tip{margin:8px 0 0;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
 .gm-lock{
   display:flex;align-items:center;gap:6px;margin-top:10px;padding:9px 11px;border-radius:10px;
   background:var(--gray-card);border:1px dashed var(--line);
@@ -2419,6 +2420,13 @@ function gmPracticeCard(pair, g, idx, key) {
     });
     card.appendChild(wrap);
 
+    if (!right && !s.revealed) {
+      const tip = document.createElement('p');
+      tip.className = 'gm-tap-tip';
+      tip.textContent = '👆 덩어리를 누르면 그 성분을 고를 수 있어요';
+      card.appendChild(tip);
+    }
+
     // 3) 역할 선택 칩
     if (s.open != null && !s.revealed && s.roles[s.open] !== chunks[s.open].role) {
       const pick = document.createElement('div');
@@ -2463,8 +2471,8 @@ function gmPracticeCard(pair, g, idx, key) {
     foot.className = 'gm-card-foot';
     const prog = document.createElement('span');
     prog.className = 'gm-prog' + (solved ? ' done' : '');
-    prog.textContent = solved ? '🎉 다 맞혔어요!' : (s.revealed ? '정답을 확인했어요' : `${right}/${total} 맞춤`);
-    foot.appendChild(prog);
+    prog.textContent = solved ? '🎉 다 맞혔어요!' : (s.revealed ? '정답을 확인했어요' : '');
+    if (prog.textContent) foot.appendChild(prog);
     const act = document.createElement('button');
     act.type = 'button';
     act.className = 'btn btn-ghost btn-sm';
@@ -2491,7 +2499,7 @@ function gmPracticeCard(pair, g, idx, key) {
     if (solved || s.revealed) {
       const det = document.createElement('details');
       det.className = 'gm-expl';
-      if (s.expl) det.open = true;
+      if (s.expl || solved) det.open = true;
       const sum = document.createElement('summary');
       sum.textContent = '📖 해설·단어 변화 보기';
       det.appendChild(sum);
