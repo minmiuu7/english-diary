@@ -644,6 +644,7 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
 .bq-blank{position:relative;display:inline-block;vertical-align:baseline;line-height:1;margin:0 3px}
 .bq-sizer{display:block;visibility:hidden;white-space:pre;pointer-events:none}
 .bq-sizer::before{content:var(--t)}
+.bq-blank.bq-sized{height:1em;vertical-align:-.22em}
 .bq-blank input{
   position:absolute;z-index:2;left:-2px;right:-2px;top:-4px;bottom:-4px;width:auto;height:auto;
   padding:0 2px;border:1px solid var(--peach-edge);border-radius:4px;background-color:var(--peach);
@@ -2434,6 +2435,33 @@ function bqSetOpen(open) {
     btn.className = 'btn btn-sm ' + (bqState.open ? 'btn-ghost' : 'btn-soft');
   }
   if (sub) sub.textContent = bqState.open ? '가볍게 30초' : '가볍게 30초 · 선택';
+  if (bqState.open) requestAnimationFrame(bqFitBlanks);
+}
+
+// 일부 브라우저가 ::before content:var(--t) 폭 계산을 못 하면 직접 재서 테이프 폭을 맞춘다
+function bqFitBlanks() {
+  const enEl = document.querySelector('#bqQuiz .bq-en');
+  if (!enEl) return;
+  const blanks = [...document.querySelectorAll('#bqQuiz .bq-blank')];
+  const need = blanks.filter(el => {
+    const s = el.querySelector('.bq-sizer');
+    return s && s.getBoundingClientRect().width < 1;
+  });
+  if (!need.length) return;
+  const cs = getComputedStyle(enEl);
+  const probe = document.createElement('span');
+  probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;';
+  probe.style.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  probe.style.letterSpacing = cs.letterSpacing;
+  document.body.appendChild(probe);
+  need.forEach(el => {
+    const ans = el.querySelector('.bq-answer');
+    probe.textContent = ans ? ans.textContent : '';
+    const w = Math.ceil(probe.getBoundingClientRect().width) + 2;
+    el.style.width = w + 'px';
+    el.classList.add('bq-sized');
+  });
+  probe.remove();
 }
 
 function bqRender() {
