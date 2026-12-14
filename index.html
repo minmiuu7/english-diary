@@ -660,7 +660,7 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
   position:absolute;z-index:1;left:-6px;right:-6px;top:-4px;bottom:-4px;
   display:flex;align-items:center;justify-content:center;padding:0 2px;
   border:1px solid var(--review-edge);border-radius:4px;background:var(--review-bg);
-  font-family:var(--font-copy);font-size:12.5px;font-weight:800;color:var(--review-ink);letter-spacing:-.01em;
+  font-family:var(--font-copy);font-size:12px;font-weight:800;color:var(--review-ink);letter-spacing:-.015em;
   white-space:nowrap;opacity:0;transform:scaleX(.9);transform-origin:center;
 }
 .bq-blank.done input{pointer-events:none;animation:bq-peel .52s cubic-bezier(.36,.05,.22,1) forwards}
@@ -695,7 +695,7 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
 .bq-sent-actions .bq-play{width:28px;height:28px}
 .bq-result{margin:8px 0 0;font-size:11.5px;font-weight:700;line-height:1.5;letter-spacing:-.01em}
 .bq-result.ok{color:var(--accent-text)}
-.bq-result.miss{color:var(--done-bg)}
+.bq-result.miss{color:var(--peach-ink)}
 .bq-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:11px}
 .bq-score{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:-.01em}
 [data-theme="vivid"] .bq-progress{background:#F4FBC4;border-color:#111111;color:#111111}
@@ -703,7 +703,6 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
 [data-theme="vivid"] .bq-blank input:focus{background-color:#FFF0E8;border-color:#111111}
 [data-theme="vivid"] .bq-answer{color:#111111}
 [data-theme="vivid"] .bq-hint{background:#F4FBC4;border-color:#111111;color:#111111}
-[data-theme="vivid"] .bq-result.miss{color:#F75D17}
 
 /* Bottom Tabbar */
 .tabbar{
@@ -2509,6 +2508,10 @@ function bqCheckSentence(si) {
     else { el.classList.add('miss'); missed.push(p.answer); }
   });
   sentEl.classList.add('checked');
+  const hintEl = sentEl.querySelector('.bq-hint');
+  if (hintEl) hintEl.hidden = true;
+  const hintBtn = sentEl.querySelector('[data-act="hint"]');
+  if (hintBtn) { hintBtn.textContent = '💡 힌트'; hintBtn.className = 'btn btn-ghost btn-sm'; }
   const blanks = [...sentEl.querySelectorAll('.bq-blank')];
   const okAll = blanks.length > 0 && blanks.every(b => b.classList.contains('ok'));
   const res = sentEl.querySelector('.bq-result');
