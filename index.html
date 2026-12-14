@@ -612,6 +612,99 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
 }
 .quiz-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 
+/* 🎯 빈칸 퀴즈 (가벼운 선택형 복습) */
+.bq-teaser{margin:0;font-size:11.5px;color:var(--muted);line-height:1.55;letter-spacing:-.01em}
+.bq-topline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:2px 0 11px}
+.bq-progress{
+  font-size:11px;font-weight:800;color:var(--btn-olive-ink);white-space:nowrap;
+  background:var(--olive-wash);border:1px solid var(--olive-soft);border-radius:999px;padding:3px 9px;
+}
+.bq-sent{
+  border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;
+  padding:11px 12px;margin-bottom:9px;transition:border-color .18s;
+}
+.bq-sent.checked{border-color:var(--olive-soft)}
+.bq-sent-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:7px}
+.bq-ko{
+  position:relative;margin:0;padding-left:14px;flex:1 1 auto;min-width:0;
+  font-size:11.5px;line-height:1.55;color:var(--muted);letter-spacing:-.02em;
+}
+.bq-ko:empty{display:none}
+.bq-ko::before{content:"↳";position:absolute;left:0;top:0;font-size:10px;line-height:1.85;color:var(--muted)}
+.bq-play{
+  flex:0 0 auto;width:26px;height:26px;border-radius:50%;
+  background:var(--paper);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:11px;color:var(--ink-2);
+}
+.bq-play:hover{background:var(--panel-hover)}
+.bq-en{
+  margin:0;font-family:var(--font-copy);font-size:15px;line-height:1.8;
+  color:var(--ink);letter-spacing:-.005em;word-break:break-word;
+}
+.bq-blank{position:relative;display:inline-block;vertical-align:baseline;line-height:1;margin:0 3px}
+.bq-sizer{display:block;visibility:hidden;white-space:pre;pointer-events:none}
+.bq-sizer::before{content:var(--t)}
+.bq-blank input{
+  position:absolute;z-index:2;left:-2px;right:-2px;top:-4px;bottom:-4px;width:auto;height:auto;
+  padding:0 2px;border:1px solid var(--peach-edge);border-radius:4px;background-color:var(--peach);
+  background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.62) 0 4px,rgba(255,255,255,0) 4px 9px);
+  font-family:var(--font-copy);font-size:16px;font-weight:700;line-height:1;text-align:center;
+  color:var(--peach-ink);letter-spacing:.01em;outline:none;
+  box-shadow:0 1px 0 rgba(60,52,36,.10),0 2px 5px rgba(60,52,36,.04);
+  transform:rotate(-1.4deg);transition:border-color .15s,background-color .15s;
+  -webkit-appearance:none;appearance:none;
+}
+.bq-blank input::placeholder{color:var(--peach-ink);opacity:.4;font-weight:700}
+.bq-blank input:focus{border-color:var(--olive);background-color:var(--peach-edge)}
+.bq-answer{
+  position:absolute;z-index:1;left:-6px;right:-6px;top:-4px;bottom:-4px;
+  display:flex;align-items:center;justify-content:center;padding:0 2px;
+  border:1px solid var(--review-edge);border-radius:4px;background:var(--review-bg);
+  font-family:var(--font-copy);font-size:12.5px;font-weight:800;color:var(--review-ink);letter-spacing:-.01em;
+  white-space:nowrap;opacity:0;transform:scaleX(.9);transform-origin:center;
+}
+.bq-blank.done input{pointer-events:none;animation:bq-peel .52s cubic-bezier(.36,.05,.22,1) forwards}
+.bq-blank.done .bq-answer{animation:bq-ink .3s ease-out .1s forwards}
+.bq-blank.miss .bq-answer{background:var(--peach);border-color:var(--peach-edge);color:var(--peach-ink)}
+.bq-blank.ok .bq-answer::after{
+  content:"✓";position:absolute;right:-6px;top:-7px;width:12px;height:12px;line-height:1;
+  display:grid;place-items:center;border-radius:50%;
+  background:var(--paper);border:1px solid var(--olive-soft);
+  font-size:9px;font-weight:800;color:var(--accent-text);
+}
+@keyframes bq-peel{
+  0%{opacity:1;transform:rotate(-1.4deg) translateY(0)}
+  40%{opacity:1;transform:rotate(-4deg) translateY(-7px)}
+  100%{opacity:0;transform:rotate(-11deg) translateY(-15px)}
+}
+@keyframes bq-ink{from{opacity:0;transform:scaleX(.9)}to{opacity:1;transform:scaleX(1)}}
+.bq-hint{
+  margin:9px 0 0;padding:7px 10px;border-radius:8px;
+  background:var(--olive-wash);border:1px dashed var(--olive-soft);
+  font-size:11.5px;line-height:1.7;font-weight:700;color:var(--btn-olive-ink);letter-spacing:-.01em;
+}
+.bq-hint:empty{display:none}
+.bq-hint b{font-family:var(--font-copy);font-weight:800;letter-spacing:.08em;font-size:12.5px}
+.bq-hint-row{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.bq-hint-row + .bq-hint-row{margin-top:5px}
+.bq-hint-meta{font-size:10.5px;font-weight:700;color:var(--muted)}
+.bq-hint-mean{font-size:11px;font-weight:700}
+[data-theme="vivid"] .bq-hint-meta{color:#444444}
+.bq-sent-actions{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
+.bq-sent-actions .btn{height:28px;padding:0 11px;font-size:11.5px}
+.bq-sent-actions .bq-play{width:28px;height:28px}
+.bq-result{margin:8px 0 0;font-size:11.5px;font-weight:700;line-height:1.5;letter-spacing:-.01em}
+.bq-result.ok{color:var(--accent-text)}
+.bq-result.miss{color:var(--done-bg)}
+.bq-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:11px}
+.bq-score{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:-.01em}
+[data-theme="vivid"] .bq-progress{background:#F4FBC4;border-color:#111111;color:#111111}
+[data-theme="vivid"] .bq-blank input{box-shadow:0 1px 0 rgba(17,17,17,.35)}
+[data-theme="vivid"] .bq-blank input:focus{background-color:#FFF0E8;border-color:#111111}
+[data-theme="vivid"] .bq-answer{color:#111111}
+[data-theme="vivid"] .bq-hint{background:#F4FBC4;border-color:#111111;color:#111111}
+[data-theme="vivid"] .bq-result.miss{color:#F75D17}
+
 /* Bottom Tabbar */
 .tabbar{
   position:fixed;left:0;right:0;bottom:0;z-index:35;
@@ -800,6 +893,18 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
       </div>
       <div class="copy-paper" id="detCopyPaper"></div>
       <p class="word-inspect-hint" id="wordInspectHint" hidden>모르는 단어를 콕 누르면 바로 단어·표현 추가 창이 열려요</p>
+    </div>
+
+    <div class="card" id="bqCard" hidden>
+      <div class="card-head">
+        <h3 class="card-title">🎯 빈칸 퀴즈</h3>
+        <div class="card-head-actions">
+          <span class="card-sub" id="bqSub">가볍게 30초 · 선택</span>
+          <button class="btn btn-soft btn-sm" id="btnToggleQuiz" type="button">시작</button>
+        </div>
+      </div>
+      <p class="bq-teaser" id="bqTeaser">필사한 문장에서 핵심 단어 몇 개를 마스킹 테이프로 가려 두었어요. 생각날 때 한 번씩 가볍게 풀어 보세요.</p>
+      <div id="bqQuiz" hidden></div>
     </div>
 
     <div class="card">
@@ -1999,6 +2104,7 @@ function openDetail(id) {
 
   // Raw
   document.getElementById('detRaw').textContent = d.raw_ko || '';
+  bqPrepare(d);
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -2098,6 +2204,13 @@ document.getElementById('btnToggleTranscribed').addEventListener('click', () => 
   saveDiaries();
   openDetail(d.id);
   showToast(d.transcribed ? '필사 완료로 기록했어요! ✍️' : '필사 전으로 바꿨어요.');
+  if (d.transcribed && bqState.items.length) {
+    bqSetOpen(true);
+    setTimeout(() => {
+      const card = document.getElementById('bqCard');
+      if (card && !card.hidden) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+  }
 });
 document.getElementById('btnDeleteDiary').addEventListener('click', () => {
   if (!currentDetailId) return;
@@ -2146,6 +2259,322 @@ document.getElementById('btnBlindToggle').addEventListener('click', () => {
   document.getElementById('btnBlindToggle').textContent = blindMode ? '👀 뜻 보기' : '🙈 뜻 가리기';
   const d = diaries.find(x => x.id === currentDetailId);
   if (d) renderDetailVoca(d);
+});
+
+/* ── 🎯 빈칸 퀴즈 (선택형 · 30초 복습) ──────────────────────── */
+const BQ_STOP = new Set((`a an the and or but if so because as of to in on at for with from by about into over
+  after before during while than then that this these those it its i me my we our you your he she they them their
+  his her is am are was were be been being do does did have has had will would can could should may might must
+  not no nor very too just also only even still yet here there what which who whom whose when where why how all
+  any both each few more most other some such own same now up down out off again once`).split(/\s+/).filter(Boolean));
+const BQ_MAX_BLANKS = 6;
+let bqState = { diaryId: null, items: [], open: false };
+
+function bqBase(word) {
+  const m = String(word || '').toLowerCase().match(/^([a-z]+)(?:['’](?:s|t|re|ve|ll|d|m))?$/);
+  if (!m) return '';
+  return m[1].length >= 3 && !BQ_STOP.has(m[1]) ? m[1] : '';
+}
+
+function bqSplitSentences(text) {
+  const s = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!s) return [];
+  const parts = (s.match(/[^.!?]+(?:[.!?]+|$)/g) || []).map(x => x.trim()).filter(Boolean);
+  const out = [];
+  parts.forEach(cur => {
+    if (out.length) {
+      const prev = out[out.length - 1];
+      // "a.m." · "Mr." 같은 약어 뒤나, 다음 문장이 소문자로 시작할 때는 문장을 붙인다
+      const prevAbbrev = /(?:^|\s)(?:[A-Za-z]|[A-Z][a-z]{1,2}|etc|vs)\.$/.test(prev);
+      if (prevAbbrev || /^[a-z]/.test(cur)) {
+        out[out.length - 1] = prev + ' ' + cur;
+        return;
+      }
+    }
+    out.push(cur);
+  });
+  return out.filter(x => /[A-Za-z]{2,}/.test(x));
+}
+
+function bqRoleWords(g) {
+  const set = new Set();
+  if (!g || !Array.isArray(g.chunks)) return set;
+  const roles = new Set(['S', 'V', 'O', 'SC', 'DO', 'IO', 'OC', 'C']);
+  g.chunks.forEach(c => {
+    if (!c || !roles.has(c.role) || !c.text) return;
+    (String(c.text).match(/[A-Za-z][A-Za-z'’-]*/g) || []).forEach(w => { const b = bqBase(w); if (b) set.add(b); });
+  });
+  return set;
+}
+
+function bqVocabHit(vocab, base, sentence) {
+  const low = String(sentence || '').toLowerCase();
+  for (const v of vocab) {
+    const w = String(v && v.word || '').toLowerCase().trim();
+    if (!w) continue;
+    const parts = w.match(/[a-z][a-z'’-]*/g) || [];
+    if (!parts.includes(base)) continue;
+    const phrase = parts.length > 1;
+    if (phrase && !low.includes(w)) continue;
+    return { word: w, meaning: v.meaning || '', phrase };
+  }
+  return null;
+}
+
+function bqBuildItems(d) {
+  const vocab = Array.isArray(d.vocabulary) ? d.vocabulary : [];
+  const src = [];
+  if (Array.isArray(d.pairs) && d.pairs.length) {
+    d.pairs.forEach(p => {
+      if (p && p.en && String(p.en).trim()) src.push({ en: String(p.en).trim(), ko: p.ko || '', grammar: p.grammar });
+    });
+  }
+  if (!src.length) bqSplitSentences(d.english_full).forEach(en => src.push({ en, ko: '', grammar: null }));
+  if (!src.length) return [];
+
+  const scored = [];
+  src.forEach(s => {
+    const roles = bqRoleWords(s.grammar);
+    const toks = [];
+    const re = /[A-Za-z][A-Za-z'’-]*/g;
+    let m;
+    while ((m = re.exec(s.en))) toks.push({ word: m[0], start: m.index, end: m.index + m[0].length, i: toks.length });
+    const counts = {};
+    toks.forEach(t => { const b = bqBase(t.word); if (b) counts[b] = (counts[b] || 0) + 1; });
+    const cands = [];
+    toks.forEach(t => {
+      const base = bqBase(t.word);
+      if (!base || counts[base] > 1) return;
+      let score = 0;
+      const vm = bqVocabHit(vocab, base, s.en);
+      if (vm && vm.phrase) return; // 숙어(pull through)의 한 조각만 가리면 어색해서 건너뛰기
+      if (vm) score += 6;
+      if (roles.has(base)) score += 3;
+      if (base.length >= 5 && base.length <= 11) score += 2;
+      else if (base.length >= 12) score += 1;
+      if (t.i > 0 && /^[A-Z]/.test(t.word)) score -= 2;
+      if (t.i === 0) score -= 1;
+      if (/[-’']/.test(t.word)) score -= 2;
+      cands.push({ start: t.start, end: t.end, answer: t.word, base, score, meaning: vm ? (vm.meaning || '') : '' });
+    });
+    cands.sort((a, b) => b.score - a.score);
+    if (cands.length) scored.push({ en: s.en, ko: s.ko, cands });
+  });
+  if (!scored.length) return [];
+
+  let pool = scored;
+  if (pool.length > BQ_MAX_BLANKS) {
+    const n = pool.length, idx = [];
+    for (let k = 0; k < BQ_MAX_BLANKS; k++) {
+      const j = Math.round(k * (n - 1) / (BQ_MAX_BLANKS - 1));
+      if (!idx.includes(j)) idx.push(j);
+    }
+    pool = idx.map(j => pool[j]);
+  }
+
+  const items = [];
+  const used = new Set();
+  let total = 0;
+  pool.forEach(s => {
+    if (total >= BQ_MAX_BLANKS) return;
+    const c = s.cands.find(x => !used.has(x.base));
+    if (!c) return;
+    used.add(c.base);
+    items.push({ en: s.en, ko: s.ko, picks: [c] });
+    total++;
+  });
+  items.forEach(it => {
+    if (total >= BQ_MAX_BLANKS) return;
+    const wc = (it.en.match(/[A-Za-z][A-Za-z'’-]*/g) || []).length;
+    if (wc < 10) return;
+    const s = pool.find(x => x.en === it.en);
+    if (!s) return;
+    const first = it.picks[0];
+    const c2 = s.cands.find(x => !used.has(x.base) && Math.abs(x.start - first.start) > 14 && x.score >= 3);
+    if (!c2) return;
+    used.add(c2.base);
+    it.picks.push(c2);
+    it.picks.sort((a, b) => a.start - b.start);
+    total++;
+  });
+  return items;
+}
+
+function bqMask(answer) {
+  const a = String(answer || '');
+  return a ? a[0] + '•'.repeat(Math.max(0, a.length - 1)) : '';
+}
+
+function bqMaskedHtml(it, si) {
+  let out = '';
+  let cur = 0;
+  it.picks.forEach((p, bi) => {
+    out += escapeHtml(it.en.slice(cur, p.start));
+    out += `<span class="bq-blank" data-si="${si}" data-bi="${bi}">`
+      + `<span class="bq-sizer" aria-hidden="true" style="--t:&quot;${escapeHtml(p.answer)}&quot;"></span>`
+      + `<input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"`
+      + ` maxlength="${p.answer.length + 4}" placeholder="?" aria-label="${si + 1}번 문장 빈칸 ${bi + 1}">`
+      + `<span class="bq-answer">${escapeHtml(p.answer)}</span>`
+      + `</span>`;
+    cur = p.end;
+  });
+  out += escapeHtml(it.en.slice(cur));
+  return out;
+}
+
+function bqSetOpen(open) {
+  bqState.open = !!open;
+  const quiz = document.getElementById('bqQuiz');
+  const teaser = document.getElementById('bqTeaser');
+  const btn = document.getElementById('btnToggleQuiz');
+  const sub = document.getElementById('bqSub');
+  if (quiz) quiz.hidden = !bqState.open;
+  if (teaser) teaser.hidden = bqState.open;
+  if (btn) {
+    btn.textContent = bqState.open ? '접기' : '시작';
+    btn.className = 'btn btn-sm ' + (bqState.open ? 'btn-ghost' : 'btn-soft');
+  }
+  if (sub) sub.textContent = bqState.open ? '가볍게 30초' : '가볍게 30초 · 선택';
+}
+
+function bqRender() {
+  const card = document.getElementById('bqCard');
+  const quiz = document.getElementById('bqQuiz');
+  if (!card || !quiz) return;
+  const items = bqState.items || [];
+  if (!items.length) {
+    card.hidden = true;
+    quiz.innerHTML = '';
+    return;
+  }
+  card.hidden = false;
+  const blankTotal = items.reduce((n, it) => n + it.picks.length, 0);
+  let html = `<div class="bq-topline"><span class="bq-progress" id="bqProgress">맞힌 칸 0 / ${blankTotal}</span><span class="card-sub">테이프를 눌러 적고 ✓ 확인</span></div>`;
+  items.forEach((it, si) => {
+    const play = `<button type="button" class="bq-play" data-act="play" title="이 문장 듣기">🔊</button>`;
+    html += `<div class="bq-sent" data-si="${si}">`
+      + (it.ko ? `<div class="bq-sent-top"><p class="bq-ko">${escapeHtml(it.ko)}</p>${play}</div>` : '')
+      + `<p class="bq-en">${bqMaskedHtml(it, si)}</p>`
+      + `<p class="bq-hint" hidden>${it.picks.map(p => `<span class="bq-hint-row"><b>${escapeHtml(bqMask(p.answer))}</b><span class="bq-hint-meta">첫 글자 · ${p.answer.length}자</span>${p.meaning ? `<span class="bq-hint-mean">· ${escapeHtml(p.meaning)}</span>` : ''}</span>`).join('')}</p>`
+      + `<div class="bq-sent-actions">${it.ko ? '' : play}<button type="button" class="btn btn-ghost btn-sm" data-act="hint">💡 힌트</button><button type="button" class="btn btn-soft btn-sm" data-act="check">✓ 확인</button></div>`
+      + `<p class="bq-result" hidden></p>`
+      + `</div>`;
+  });
+  html += `<div class="bq-foot"><span class="bq-score" id="bqScore">30초면 충분해요</span><button type="button" class="btn btn-ghost btn-sm" data-act="reset">🔄 다시 풀기</button></div>`;
+  quiz.innerHTML = html;
+  bqSetOpen(bqState.open);
+  bqSyncProgress();
+}
+
+function bqPrepare(d) {
+  if (!d) return;
+  if (bqState.diaryId !== d.id) {
+    bqState = { diaryId: d.id, items: bqBuildItems(d), open: false };
+    bqRender();
+  }
+}
+
+function bqSyncProgress() {
+  const blanks = [...document.querySelectorAll('#bqQuiz .bq-blank')];
+  const pill = document.getElementById('bqProgress');
+  const score = document.getElementById('bqScore');
+  if (!pill || !score) return;
+  const ok = blanks.filter(b => b.classList.contains('ok')).length;
+  const done = blanks.filter(b => b.classList.contains('done')).length;
+  pill.textContent = `맞힌 칸 ${ok} / ${blanks.length}`;
+  if (!done) score.textContent = '30초면 충분해요';
+  else if (done < blanks.length) score.textContent = `${done}칸 확인 · 남은 ${blanks.length - done}칸`;
+  else score.textContent = ok === blanks.length ? '🎉 모두 맞혔어요!' : `🎉 다 풀었어요 · ${ok}칸 정답`;
+}
+
+function bqSame(a, b) {
+  const norm = s => String(s || '').toLowerCase().replace(/[’]/g, "'").replace(/[^a-z' -]/g, '').replace(/\s+/g, ' ').trim();
+  const na = norm(a);
+  return na !== '' && na === norm(b);
+}
+
+function bqCheckSentence(si) {
+  const it = bqState.items[si];
+  const sentEl = document.querySelector(`#bqQuiz .bq-sent[data-si="${si}"]`);
+  if (!it || !sentEl) return;
+  const missed = [];
+  sentEl.querySelectorAll('.bq-blank').forEach(el => {
+    if (el.classList.contains('done')) return;
+    const p = it.picks[Number(el.dataset.bi)];
+    if (!p) return;
+    const input = el.querySelector('input');
+    const good = bqSame(input ? input.value : '', p.answer);
+    el.classList.add('done');
+    if (good) el.classList.add('ok');
+    else { el.classList.add('miss'); missed.push(p.answer); }
+  });
+  sentEl.classList.add('checked');
+  const blanks = [...sentEl.querySelectorAll('.bq-blank')];
+  const okAll = blanks.length > 0 && blanks.every(b => b.classList.contains('ok'));
+  const res = sentEl.querySelector('.bq-result');
+  if (res) {
+    res.hidden = false;
+    res.className = 'bq-result ' + (okAll ? 'ok' : 'miss');
+    res.textContent = okAll
+      ? (blanks.length > 1 ? '✓ 두 칸 모두 정답이에요!' : '✓ 정답이에요!')
+      : (missed.length ? `아쉬워요 · 정답은 ${missed.map(a => `'${a}'`).join(', ')}` : '✓ 정답이에요!');
+  }
+  bqSyncProgress();
+}
+
+function bqToggleHint(sentEl) {
+  const h = sentEl.querySelector('.bq-hint');
+  const btn = sentEl.querySelector('[data-act="hint"]');
+  if (!h || !btn) return;
+  const show = h.hidden;
+  h.hidden = !show;
+  btn.textContent = show ? '힌트 숨기기' : '💡 힌트';
+  btn.className = 'btn btn-sm ' + (show ? 'btn-soft' : 'btn-ghost');
+}
+
+function bqReset() {
+  document.querySelectorAll('#bqQuiz .bq-blank').forEach(el => {
+    el.classList.remove('done', 'ok', 'miss');
+    const input = el.querySelector('input');
+    if (input) input.value = '';
+  });
+  document.querySelectorAll('#bqQuiz .bq-sent').forEach(s => {
+    s.classList.remove('checked');
+    const res = s.querySelector('.bq-result');
+    if (res) { res.hidden = true; res.textContent = ''; res.className = 'bq-result'; }
+    const h = s.querySelector('.bq-hint');
+    if (h) h.hidden = true;
+    const hb = s.querySelector('[data-act="hint"]');
+    if (hb) { hb.textContent = '💡 힌트'; hb.className = 'btn btn-ghost btn-sm'; }
+  });
+  bqSyncProgress();
+}
+
+document.getElementById('btnToggleQuiz').addEventListener('click', () => bqSetOpen(!bqState.open));
+document.getElementById('bqQuiz').addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  const sentEl = btn.closest('.bq-sent');
+  if (act === 'reset') { bqReset(); return; }
+  if (!sentEl) return;
+  const si = Number(sentEl.dataset.si);
+  if (act === 'play') {
+    const it = bqState.items[si];
+    if (it) { stopSpeak(); speakText(it.en); }
+  } else if (act === 'hint') {
+    bqToggleHint(sentEl);
+  } else if (act === 'check') {
+    bqCheckSentence(si);
+  }
+});
+document.getElementById('bqQuiz').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const input = e.target.closest('.bq-blank input');
+  if (!input) return;
+  e.preventDefault();
+  const sentEl = input.closest('.bq-sent');
+  if (sentEl) { bqCheckSentence(Number(sentEl.dataset.si)); input.blur(); }
 });
 
 // Voca Tab (List + SsadaVoca Flashcard Quiz)
