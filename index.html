@@ -62,6 +62,8 @@
   --tabbar-h:calc(62px + env(safe-area-inset-bottom));
   --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
   --font-copy:var(--sans);
+  --font-app:var(--sans);
+  --font-read:var(--sans);
 }
 
 /* 어스 */
@@ -137,7 +139,7 @@
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font-app);-webkit-font-smoothing:antialiased}
 button{font-family:inherit;border:0;background:none;padding:0;cursor:pointer;color:inherit}
 input,textarea,select{font-family:inherit;color:var(--ink)}
 
@@ -757,6 +759,51 @@ input,textarea,select{font-family:inherit;color:var(--ink)}
 .theme-opt.active{border-color:var(--olive);background:var(--olive-wash);color:var(--accent-text)}
 .swatch{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:0 0 auto}
 
+/* 폰트 설정 (페이지로그와 같은 결) */
+.font-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+@media(min-width:480px){ .font-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.font-card{
+  display:flex;flex-direction:column;gap:6px;text-align:left;padding:9px 10px 7px;
+  border-radius:10px;border:1.5px solid var(--line);background:var(--paper);
+  transition:border-color .15s,background .15s;
+}
+.font-card:hover{border-color:var(--olive-soft);background:var(--panel-hover)}
+.font-card .fc-sample{font-size:15px;line-height:1.25;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.font-card .fc-name{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:10.5px;font-weight:700;letter-spacing:-.01em;color:var(--muted)}
+.font-card .fc-check{font-size:11px;line-height:1;color:var(--accent-text);opacity:0}
+.font-card.active{border-color:var(--olive);background:var(--olive-wash)}
+.font-card.active .fc-name{color:var(--accent-text)}
+.font-card.active .fc-check{opacity:1}
+.fc-sans{font-family:var(--sans)}
+.fc-serif{font-family:"Noto Serif KR","Nanum Myeongjo",AppleMyungjo,Batang,serif}
+.fc-dodum{font-family:"Gowun Dodum","Apple SD Gothic Neo",sans-serif}
+.fc-pen{font-family:"Nanum Pen Script","Gowun Batang",cursive}
+.fc-english{font-family:Lora,"Noto Serif KR",Georgia,serif}
+.font-scope-label{margin:11px 0 5px;font-size:12px;font-weight:800;color:var(--ink-2)}
+.scope-row{display:inline-flex;gap:3px;background:var(--seg-bg);border-radius:999px;padding:3px}
+.scope-row button{border-radius:999px;padding:6px 13px;font-size:12px;font-weight:700;color:var(--seg-ink);letter-spacing:-.01em}
+.scope-row button.active{background:var(--seg-active-bg);color:var(--accent-text);font-weight:800;box-shadow:var(--shadow-sm)}
+.font-custom{margin-top:11px;background:var(--gray-card);border:1px dashed var(--line);border-radius:11px;padding:10px 11px 9px}
+.font-custom.active{background:var(--olive-wash);border-color:var(--olive-soft);border-style:solid}
+.font-custom b{font-size:12px;font-weight:800;letter-spacing:-.01em}
+.font-custom .fc-desc{margin:3px 0 8px;font-size:10.5px;line-height:1.5;color:var(--muted)}
+.font-custom .fc-row{display:flex;gap:6px;flex-wrap:wrap}
+.font-state{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:10.5px;color:var(--muted);line-height:1.5}
+.font-state .dot{width:6px;height:6px;border-radius:50%;background:#C6C0B1;flex:0 0 auto}
+.font-state.on{color:var(--accent-text)}
+.font-state.on .dot{background:var(--olive)}
+.font-state .fname{font-weight:800;word-break:break-all}
+
+/* 읽기 영역 폰트 (설정에서 고른 글꼴) */
+#detCopyPaper,#detTitle,#detRaw,
+#detPairs .pair-en,#detPairs .pair-ko,
+#detVoca .voca-word,#detVoca .voca-meaning,#detVoca .voca-nuance,#detVoca .voca-ex,
+#vocaListArea .voca-word,#vocaListArea .voca-meaning,#vocaListArea .voca-nuance,#vocaListArea .voca-ex,
+#vocaQuizArea .quiz-word,#vocaQuizArea .quiz-reveal,
+#bqQuiz .bq-en,#bqQuiz .bq-ko,
+.diary-item-en,.diary-item-ko,
+.grammar-diary-title,.grammar-summary,.gm-chunk-en,.gm-legend-note,.grammar-box p{font-family:var(--font-read)}
+
 .toast{
   position:fixed;left:50%;bottom:calc(var(--tabbar-h) + 14px);transform:translateX(-50%);
   z-index:60;background:rgba(43,41,35,.92);color:#FFFFFF;
@@ -1101,6 +1148,49 @@ details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)
       <p id="syncState" style="margin:0;font-size:11.5px;color:var(--muted);line-height:1.45;"></p>
     </div>
     <div class="field-grp">
+      <label>폰트 설정 (페이지로그 동일)</label>
+      <p style="margin:0 0 8px;font-size:10.5px;line-height:1.5;color:var(--muted);">필사 본문·한영 대조·단어장을 읽을 때 쓸 글꼴이에요. 고른 폰트는 이 브라우저에 저장되어 새로고침해도 그대로 유지되고, 동기화를 켜면 다른 기기에도 넘어가요.</p>
+      <div class="font-grid" id="fontGrid" role="radiogroup" aria-label="폰트 선택">
+        <button type="button" class="font-card" data-font="sans" role="radio" aria-checked="false">
+          <span class="fc-sample fc-sans">한 줄 필사</span>
+          <span class="fc-name">기본 고딕<span class="fc-check">✓</span></span>
+        </button>
+        <button type="button" class="font-card" data-font="serif" role="radio" aria-checked="false">
+          <span class="fc-sample fc-serif">한 줄 필사</span>
+          <span class="fc-name">감성 명조<span class="fc-check">✓</span></span>
+        </button>
+        <button type="button" class="font-card" data-font="dodum" role="radio" aria-checked="false">
+          <span class="fc-sample fc-dodum">한 줄 필사</span>
+          <span class="fc-name">따뜻한 돋움<span class="fc-check">✓</span></span>
+        </button>
+        <button type="button" class="font-card" data-font="pen" role="radio" aria-checked="false">
+          <span class="fc-sample fc-pen">한 줄 필사</span>
+          <span class="fc-name">손글씨 느낌<span class="fc-check">✓</span></span>
+        </button>
+        <button type="button" class="font-card" data-font="english" role="radio" aria-checked="false" style="grid-column:1/-1">
+          <span class="fc-sample fc-english">A quiet morning</span>
+          <span class="fc-name">영문 세리프 · 영어 필사에 어울리는 한영 조합<span class="fc-check">✓</span></span>
+        </button>
+      </div>
+      <p class="font-scope-label">적용 범위</p>
+      <div class="scope-row" id="fontScopeRow" role="radiogroup" aria-label="폰트 적용 범위">
+        <button type="button" data-scope="all" role="radio" aria-checked="false">전체 화면</button>
+        <button type="button" data-scope="read" role="radio" aria-checked="false">읽기 영역만</button>
+      </div>
+      <div class="font-custom" id="fontCustomBox">
+        <b>내 폰트 파일</b>
+        <p class="fc-desc">.ttf · .otf · .woff · .woff2 파일을 올리면 이 브라우저(IndexedDB)에 저장되고, 다음에 열 때도 자동으로 불러와요. 2~10MB 한국어 폰트도 괜찮아요.</p>
+        <div class="fc-row">
+          <label class="btn btn-ghost btn-sm" for="fontFile" style="cursor:pointer">폰트 파일 선택
+            <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnFontUse" hidden>저장된 내 폰트 적용</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnFontReset">내 폰트 삭제 / 기본값으로</button>
+        </div>
+        <p class="font-state" id="fontState"><span class="dot"></span><span class="fname">—</span></p>
+      </div>
+    </div>
+    <div class="field-grp">
       <label>컬러 테마 (페이지로그 동일)</label>
       <div class="theme-grid" id="themeGrid">
         <button type="button" class="theme-opt active" data-theme="default"><span class="swatch" style="background:#4F6228"></span>기본</button>
@@ -1137,6 +1227,8 @@ const DEFAULT_CFG = {
   apiKey: '',
   theme: 'default',
   font: 'sans',
+  fontScope: 'all',
+  customFontName: '',
   rate: 1.0,
   voice: 'Aoede',
   diaryLevel: 'beginner'
@@ -1329,13 +1421,165 @@ function saveDelMaps() {
   localStorage.setItem(LS_DEL_VOCA, JSON.stringify(deletedVoca));
 }
 
+/* ========== 폰트 설정 (페이지로그와 같은 방식) ========== */
+const FONT_PRESETS = {
+  sans: { label: '기본 고딕', google: '', family: '', sample: '한 줄 필사' },
+  serif: { label: '감성 명조', google: 'Noto+Serif+KR:wght@400;700', family: '"Noto Serif KR","Nanum Myeongjo",AppleMyungjo,Batang,serif', sample: '한 줄 필사' },
+  dodum: { label: '따뜻한 돋움', google: 'Gowun+Dodum', family: '"Gowun Dodum","Apple SD Gothic Neo",sans-serif', sample: '한 줄 필사' },
+  pen: { label: '손글씨 느낌', google: 'Nanum+Pen+Script', family: '"Nanum Pen Script","Gowun Batang",cursive', sample: '한 줄 필사' },
+  english: { label: '영문 세리프', google: 'Lora:wght@400;600;700&family=Noto+Serif+KR:wght@400;700', family: 'Lora,"Noto Serif KR","Nanum Myeongjo",Georgia,serif', sample: 'A quiet morning' }
+};
+const CUSTOM_FAMILY = 'EngDiary Custom';
+const FONT_DB = 'english-diary-fonts', FONT_STORE = 'fonts', FONT_KEY = 'custom';
+const fontLinks = {}, fontLinkFailed = {};
+let customFace = null, customMeta = null;
+
+function fixFontPreset(p) {
+  if (p === 'custom' || Object.prototype.hasOwnProperty.call(FONT_PRESETS, p)) return p;
+  return 'sans';
+}
+/* 구글 폰트 스타일시트를 필요한 순간에만 넣기 · preview=true면 샘플 글자만 받아 가볍게 */
+function ensureFontLink(key, familyParam, preview, sample) {
+  if (fontLinks[key]) return Promise.resolve(fontLinks[key]);
+  if (fontLinkFailed[key]) return Promise.resolve(null);
+  return new Promise(resolve => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.setAttribute('data-font', key);
+    link.href = 'https://fonts.googleapis.com/css2?family=' + familyParam + '&display=swap'
+      + (preview ? ('&text=' + encodeURIComponent(sample || '한 줄 필사')) : '');
+    link.onload = () => { fontLinks[key] = link; resolve(link); };
+    link.onerror = () => { fontLinkFailed[key] = true; if (link.parentNode) link.parentNode.removeChild(link); resolve(null); };
+    document.head.appendChild(link);
+  });
+}
+function fontStackFor(preset) {
+  if (preset === 'custom') return '"' + CUSTOM_FAMILY + '",var(--sans)';
+  const def = FONT_PRESETS[preset];
+  return (def && def.family) ? def.family : '';
+}
+function applyFontSettings() {
+  const preset = fixFontPreset(cfg.font);
+  const scope = cfg.fontScope === 'read' ? 'read' : 'all';
+  const stack = fontStackFor(preset);
+  const root = document.documentElement;
+  root.style.setProperty('--font-app', (scope === 'all' && stack) ? stack : 'var(--sans)');
+  root.style.setProperty('--font-read', stack || 'var(--sans)');
+  root.style.setProperty('--font-copy', stack || 'var(--sans)');
+}
+function loadPreviewFonts() {
+  Object.keys(FONT_PRESETS).forEach(p => {
+    const def = FONT_PRESETS[p];
+    if (def.google) ensureFontLink('preview:' + p, def.google, true, def.sample);
+  });
+}
+function loadFullFont(preset) {
+  const def = FONT_PRESETS[preset];
+  if (def && def.google) ensureFontLink('full:' + preset, def.google, false);
+}
+function renderFontUI() {
+  const preset = fixFontPreset(cfg.font);
+  const scope = cfg.fontScope === 'read' ? 'read' : 'all';
+  document.querySelectorAll('#fontGrid .font-card').forEach(card => {
+    const on = card.dataset.font === preset;
+    card.classList.toggle('active', on);
+    card.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('#fontScopeRow button').forEach(btn => {
+    const on = btn.dataset.scope === scope;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+  const box = document.getElementById('fontCustomBox');
+  if (box) box.classList.toggle('active', preset === 'custom');
+  const useBtn = document.getElementById('btnFontUse');
+  if (useBtn) useBtn.hidden = !(customMeta || cfg.customFontName) || preset === 'custom';
+  const st = document.getElementById('fontState');
+  if (!st) return;
+  const dot = '<span class="dot"></span>';
+  const label = (FONT_PRESETS[preset] || FONT_PRESETS.sans).label;
+  const scopeTxt = (scope === 'read') ? '읽기 영역에만 적용' : '전체 화면에 적용';
+  if (preset === 'custom') {
+    st.className = 'font-state on';
+    st.innerHTML = dot + '<span class="fname">' + (cfg.customFontName || '내 폰트') + '</span> 적용 중 · ' + scopeTxt;
+  } else if (customMeta || cfg.customFontName) {
+    st.className = 'font-state';
+    st.innerHTML = dot + '<span class="fname">' + ((customMeta && customMeta.name) || cfg.customFontName) + '</span> 저장됨(사용 안 함) · 지금은 ' + label + ' · ' + scopeTxt;
+  } else {
+    st.className = 'font-state';
+    st.innerHTML = dot + '<span class="fname">올린 폰트가 없어요</span> · 지금은 ' + label + ' · ' + scopeTxt;
+  }
+}
+/* IndexedDB (localStorage 5MB 한도 밖에 폰트 바이너리 저장) */
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error('indexeddb-unavailable')); return; }
+    let req;
+    try { req = indexedDB.open(FONT_DB, 1); } catch (e) { reject(e); return; }
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      if (!d.objectStoreNames.contains(FONT_STORE)) d.createObjectStore(FONT_STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('indexeddb-open-failed'));
+    req.onblocked = () => reject(new Error('indexeddb-blocked'));
+  });
+}
+function idbReq(mode, fn) {
+  return idbOpen().then(d => new Promise((resolve, reject) => {
+    let out, tx;
+    try { tx = d.transaction(FONT_STORE, mode); } catch (e) { d.close(); reject(e); return; }
+    const req = fn(tx.objectStore(FONT_STORE));
+    if (req) req.onsuccess = () => { out = req.result; };
+    tx.oncomplete = () => { d.close(); resolve(out); };
+    tx.onerror = () => { d.close(); reject(tx.error || new Error('indexeddb-tx-failed')); };
+    tx.onabort = () => { d.close(); reject(tx.error || new Error('indexeddb-aborted')); };
+  }));
+}
+function idbGetFont() { return idbReq('readonly', s => s.get(FONT_KEY)); }
+function idbPutFont(rec) { return idbReq('readwrite', s => s.put(rec, FONT_KEY)); }
+function idbDelFont() { return idbReq('readwrite', s => s.delete(FONT_KEY)); }
+function toBuffer(data) {
+  if (!data) return null;
+  if (data instanceof ArrayBuffer) return data;
+  if (data.buffer instanceof ArrayBuffer) return data.buffer.slice(data.byteOffset || 0, (data.byteOffset || 0) + (data.byteLength || 0));
+  return null;
+}
+function registerCustomFont(data) {
+  const buf = toBuffer(data);
+  if (!buf) return Promise.reject(new Error('폰트 데이터를 읽지 못했어요.'));
+  if (typeof FontFace === 'undefined' || !document.fonts) return Promise.reject(new Error('이 브라우저는 폰트 불러오기를 지원하지 않아요.'));
+  const face = new FontFace(CUSTOM_FAMILY, buf);
+  return face.load().then(loaded => {
+    if (customFace) { try { document.fonts.delete(customFace); } catch (e) {} }
+    document.fonts.add(loaded);
+    customFace = loaded;
+    return loaded;
+  });
+}
+function restoreCustomFont() {
+  if (fixFontPreset(cfg.font) !== 'custom') return Promise.resolve(false);
+  return idbGetFont().then(rec => {
+    if (!rec || !rec.data) throw new Error('저장된 폰트가 없어요.');
+    customMeta = rec;
+    if (!cfg.customFontName && rec.name) { cfg.customFontName = rec.name; saveCfg({ silent: true }); }
+    return registerCustomFont(rec.data).then(() => { applyFontSettings(); renderFontUI(); return true; });
+  }).catch(err => {
+    console.warn('내 폰트를 불러오지 못해 기본 고딕으로 시작해요.', err);
+    cfg.font = 'sans';
+    saveCfg({ silent: true });
+    applyFontSettings(); renderFontUI();
+    return false;
+  });
+}
+
 function applyThemeAndFont() {
   if (cfg.theme && cfg.theme !== 'default') {
     document.documentElement.setAttribute('data-theme', cfg.theme);
   } else {
     document.documentElement.removeAttribute('data-theme');
   }
-  document.documentElement.style.setProperty('--font-copy', 'var(--sans)');
+  applyFontSettings();
 }
 function updateKeyIndicator() {
   const dot = document.getElementById('keyDot');
@@ -3325,6 +3569,8 @@ function openSettings() {
   document.getElementById('cfgSyncRepo').value = syncCfg.repo || 'minmiuu7/readin-journal';
   document.getElementById('cfgSyncToken').value = syncCfg.token || '';
   document.getElementById('cfgKeyMsg').textContent = '';
+  renderFontUI();
+  loadPreviewFonts();
   renderSyncUI();
   document.querySelectorAll('#themeGrid .theme-opt').forEach(b => b.classList.toggle('active', b.dataset.theme === cfg.theme));
   document.getElementById('settingsModal').hidden = false;
@@ -3337,6 +3583,95 @@ document.querySelectorAll('#themeGrid .theme-opt').forEach(b => {
     document.querySelectorAll('#themeGrid .theme-opt').forEach(x => x.classList.toggle('active', x === b));
     applyThemeAndFont();
   });
+});
+
+/* 폰트 설정 이벤트 */
+document.getElementById('fontGrid').addEventListener('click', (e) => {
+  const card = e.target.closest('.font-card');
+  if (!card) return;
+  const p = card.dataset.font;
+  if (!FONT_PRESETS[p]) return;
+  loadFullFont(p);
+  cfg.font = p;
+  cfg.prefsUpdatedAt = Date.now();
+  saveCfg();
+  renderFontUI();
+  showToast('‘' + FONT_PRESETS[p].label + '’ 폰트로 바꿨어요.');
+});
+document.getElementById('fontScopeRow').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-scope]');
+  if (!btn) return;
+  cfg.fontScope = (btn.dataset.scope === 'read') ? 'read' : 'all';
+  cfg.prefsUpdatedAt = Date.now();
+  saveCfg();
+  renderFontUI();
+  showToast(cfg.fontScope === 'read' ? '읽기 영역에만 적용할게요.' : '전체 화면에 적용할게요.');
+});
+document.getElementById('fontFile').addEventListener('change', function () {
+  const f = this.files && this.files[0];
+  this.value = '';
+  if (!f) return;
+  if (!/\.(ttf|otf|woff2?|ttc)$/i.test(f.name)) { showToast('폰트 파일(.ttf · .otf · .woff · .woff2)만 올릴 수 있어요.'); return; }
+  if (f.size > 40 * 1024 * 1024) { showToast('40MB보다 큰 폰트는 올릴 수 없어요.'); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const buf = reader.result;
+    registerCustomFont(buf).then(() => {
+      const rec = { key: FONT_KEY, name: f.name, family: CUSTOM_FAMILY, mime: f.type || '', size: f.size, data: buf, addedAt: Date.now() };
+      customMeta = rec;
+      return idbPutFont(rec).then(() => true).catch(err => { console.warn('폰트를 IndexedDB에 저장하지 못했어요.', err); return false; });
+    }).then(saved => {
+      cfg.font = 'custom';
+      cfg.customFontName = f.name;
+      cfg.prefsUpdatedAt = Date.now();
+      saveCfg();
+      renderFontUI();
+      showToast(saved ? '‘' + f.name + '’ 폰트를 적용하고 저장했어요.' : '폰트를 적용했어요. (이번 화면에서만 유지)');
+    }).catch(err => {
+      console.warn(err);
+      showToast('폰트 파일을 읽지 못했어요. 올바른 폰트 파일인지 확인해 주세요.');
+    });
+  };
+  reader.onerror = () => showToast('파일을 읽지 못했어요.');
+  reader.readAsArrayBuffer(f);
+});
+document.getElementById('btnFontUse').addEventListener('click', function () {
+  this.hidden = true;
+  if (customFace) {
+    cfg.font = 'custom';
+    cfg.prefsUpdatedAt = Date.now();
+    saveCfg();
+    renderFontUI();
+    showToast('저장된 내 폰트를 다시 적용했어요.');
+    return;
+  }
+  idbGetFont().then(rec => {
+    if (!rec || !rec.data) throw new Error('저장된 폰트가 없어요.');
+    customMeta = rec;
+    if (!cfg.customFontName && rec.name) cfg.customFontName = rec.name;
+    return registerCustomFont(rec.data);
+  }).then(() => {
+    cfg.font = 'custom';
+    cfg.prefsUpdatedAt = Date.now();
+    saveCfg();
+    renderFontUI();
+    showToast('저장된 ‘' + (cfg.customFontName || '내 폰트') + '’를 적용했어요.');
+  }).catch(err => {
+    console.warn(err);
+    renderFontUI();
+    showToast('저장된 폰트를 불러오지 못했어요. 파일을 다시 올려 주세요.');
+  });
+});
+document.getElementById('btnFontReset').addEventListener('click', () => {
+  if (customFace) { try { document.fonts.delete(customFace); } catch (e) {} customFace = null; }
+  customMeta = null;
+  idbDelFont().catch(err => console.warn('폰트 삭제를 저장소에 반영하지 못했어요.', err));
+  cfg.font = 'sans';
+  cfg.customFontName = '';
+  cfg.prefsUpdatedAt = Date.now();
+  saveCfg();
+  renderFontUI();
+  showToast('내 폰트를 지우고 기본 고딕으로 되돌렸어요.');
 });
 document.getElementById('btnTestKey').addEventListener('click', async () => {
   const k = document.getElementById('cfgApiKey').value.trim();
@@ -3516,7 +3851,7 @@ function buildSyncPayload() {
     deletedDiaries,
     customVoca,
     deletedVoca,
-    prefs: { theme: cfg.theme, font: cfg.font, rate: cfg.rate, voice: cfg.voice, diaryLevel: currentLevel(), prefsUpdatedAt: cfg.prefsUpdatedAt || 0 }
+    prefs: { theme: cfg.theme, font: cfg.font, fontScope: cfg.fontScope === 'read' ? 'read' : 'all', customFontName: cfg.customFontName || '', rate: cfg.rate, voice: cfg.voice, diaryLevel: currentLevel(), prefsUpdatedAt: cfg.prefsUpdatedAt || 0 }
   };
 }
 
@@ -3532,12 +3867,18 @@ function applyRemotePayload(rp) {
   customVoca = mergedV;
   if (rp.prefs && (rp.prefs.prefsUpdatedAt || 0) > (cfg.prefsUpdatedAt || 0)) {
     if (rp.prefs.theme) cfg.theme = rp.prefs.theme;
+    if (rp.prefs.font) cfg.font = fixFontPreset(rp.prefs.font);
+    if (rp.prefs.fontScope) cfg.fontScope = rp.prefs.fontScope === 'read' ? 'read' : 'all';
+    if (typeof rp.prefs.customFontName === 'string') cfg.customFontName = rp.prefs.customFontName;
     if (rp.prefs.voice) cfg.voice = rp.prefs.voice;
     if (rp.prefs.rate) cfg.rate = rp.prefs.rate;
     if (rp.prefs.diaryLevel) cfg.diaryLevel = rp.prefs.diaryLevel === 'natural' ? 'natural' : 'beginner';
     cfg.prefsUpdatedAt = rp.prefs.prefsUpdatedAt || Date.now();
     saveCfg({ silent: true });
     renderLevelPicker();
+    applyThemeAndFont();
+    renderFontUI();
+    restoreCustomFont();
   }
   saveDiaries({ silent: true });
   saveCustomVoca({ silent: true });
@@ -3566,7 +3907,7 @@ async function syncRun(opts = {}) {
     const remote = await ghReadSyncFile(repo);
     const rp = remote.payload;
     applyRemotePayload(rp);
-    const normPrefs = p => p ? { theme: p.theme, font: p.font, rate: p.rate, voice: p.voice, diaryLevel: p.diaryLevel === 'natural' ? 'natural' : 'beginner', prefsUpdatedAt: p.prefsUpdatedAt || 0 } : null;
+    const normPrefs = p => p ? { theme: p.theme, font: fixFontPreset(p.font), fontScope: p.fontScope === 'read' ? 'read' : 'all', customFontName: p.customFontName || '', rate: p.rate, voice: p.voice, diaryLevel: p.diaryLevel === 'natural' ? 'natural' : 'beginner', prefsUpdatedAt: p.prefsUpdatedAt || 0 } : null;
     const nextPayload = buildSyncPayload();
     const remoteStr = rp ? JSON.stringify({ diaries: rp.diaries, customVoca: rp.customVoca, deletedDiaries: rp.deletedDiaries, deletedVoca: rp.deletedVoca, prefs: normPrefs(rp.prefs) }) : '';
     const localStr = JSON.stringify({ diaries: nextPayload.diaries, customVoca: nextPayload.customVoca, deletedDiaries: nextPayload.deletedDiaries, deletedVoca: nextPayload.deletedVoca, prefs: normPrefs(nextPayload.prefs) });
@@ -3662,6 +4003,8 @@ if (syncOn()) maybeAutoPull(true);
 
 // Init
 applyThemeAndFont();
+renderFontUI();
+restoreCustomFont();
 updateKeyIndicator();
 renderRoleGuide();
 </script>
